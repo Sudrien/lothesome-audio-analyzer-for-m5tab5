@@ -50,6 +50,12 @@ CONFIG_USB_HOST_CONTROL_TRANSFER_MAX_SIZE=1024
 # periodic TX the rest.
 CONFIG_USB_HOST_HW_BUFFER_BIAS_PERIODIC_OUT=y
 
+# u-lothesome-0010: external USB hub support, so a hub (or a composite adapter
+# that presents one) works instead of "External Hubs support disabled". The
+# rest of the fleet sets these. rm sdkconfig.
+CONFIG_USB_HOST_HUBS_SUPPORTED=y
+CONFIG_USB_HOST_HUB_MULTI_LEVEL=y
+
 # 0037: the analyzer is an ELF the firmware loads (elf/, and 0039's
 # feckless_abi). esp_elf puts it in PSRAM, which the P4 can execute
 # from; internal SRAM is not executable while PMP splits it from IRAM,

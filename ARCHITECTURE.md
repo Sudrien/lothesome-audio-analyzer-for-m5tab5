@@ -1374,3 +1374,18 @@ Nothing else changes.
 *Checked:* a clean ESP-IDF 6.1.1 build, component manager off, against
 feckless-libs at cfa96c9: the ELF passes both checks (53 imports), the
 .bin links with no warnings, and the copy is byte for byte the ELF.
+
+### u-lothesome-0010 -- external USB hub support
+
+lothesome never enabled external USB hub support, so a hub (or a composite
+adapter presenting one) gave `HUB: External Hubs support disabled` and the
+device behind it never came up. The rest of the fleet sets these; lothesome
+now matches.
+
+    CONFIG_USB_HOST_HUBS_SUPPORTED=y
+    CONFIG_USB_HOST_HUB_MULTI_LEVEL=y
+
+**rm sdkconfig.**
+
+*Checked:* the option names against the fleet's sdkconfigs. *Not checked:* an
+ESP-IDF build; a hub on a board.
