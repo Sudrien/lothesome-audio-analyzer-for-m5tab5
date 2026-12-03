@@ -74,6 +74,9 @@ foreach(_c IN LISTS _comps)
         set(ELF_COMPONENTS "${_c}")
     endif()
 endforeach()
+# 0052: feckless_launcher, plain code in the ELF (in a box's, its answer
+# is the box's: feckless 9023).
+list(APPEND ELF_COMPONENTS feckless_launcher)
 # u-lothesome-0001: for a box (feckless-libs' umode branch): the pure part of
 # libc, its float maths and heap_caps linked into the ELF, and a check that it
 # imports none of it.

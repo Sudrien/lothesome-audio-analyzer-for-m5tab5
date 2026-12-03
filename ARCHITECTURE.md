@@ -1135,6 +1135,31 @@ ends with 21 libraries) and spectrumtest -- passes. `test/render` (with
 OCT and in BARS, halfway and at the end, at `-Wall -Wextra -Werror`;
 looked at. Not built with ESP-IDF, not on a Tab5.
 
+### 0052 -- the way back to the launcher
+
+The settings' header has **TO LAUNCHER** between the title and the gear,
+drawn only where `feckless_launcher_present()` says a launcher is above.
+A tap calls `feckless_launcher_exit()`. In the boxed ELF both are the
+box's (feckless-libs 9023): present is the launcher's own answer from its
+partition table -- true under Avoidant, false for this firmware's .bin
+flashed alone, true for it installed in a launcher's slot -- and exit ends
+the analyzer asking for the launcher (`FECKLESS_BOX_WISH_LAUNCHER`).
+Avoidant's menu comes back of itself; `standalone.c` reads the wish after
+the analyzer ends and calls its own `feckless_launcher_exit()`, which picks
+the factory slot and restarts.
+
+`menu.h` gains `SET_HIT_EXIT` and `set_exit_hit()`, its place clear of the
+title, BACK and the gear's reach (`test/menutest.c` checks it); the
+render's stub says a launcher is there, so the picture has the button.
+`feckless_launcher` joins the manifest, the ELF's components and both
+builds' requirements; every feckless pin moves to v0.13.0, the first with
+9023.
+
+*Checked:* `test/menutest.c` (51 checks); analyzer.c and standalone.c
+compiled with ESP-IDF 6.1.1's compiler and component flags against
+feckless-libs 9023's headers. *Not checked:* `idf.py build` (the registry
+is not reachable here, and v0.13.0 is not tagged yet); a board.
+
 ## The `umode` branch
 
 The analyzer built for a box. It runs in RISC-V user mode, in one block

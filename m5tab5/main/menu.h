@@ -72,7 +72,17 @@ typedef enum {
     SET_HIT_FAST,           /* section 1: the 1/3-octave weighting */
     SET_HIT_SLOW,
     SET_HIT_MON,            /* section 2: one button, two wide */
+    SET_HIT_EXIT,           /* 0052: the header's "Exit to launcher", when there is one */
 } set_hit_t;
+
+/* 0052: "Exit to launcher" in the header, between the title and the gear,
+ * shown only where a launcher is above (feckless_launcher_present()). */
+#define SET_EXIT_X          (620)
+#define SET_EXIT_W          (420)
+static inline bool set_exit_hit(int x, int y)
+{
+    return y >= 0 && y < SET_HEAD_H && x >= SET_EXIT_X - 20 && x < SET_EXIT_X + SET_EXIT_W + 20;
+}
 
 /* Section s's buttons' top, and button b's left edge, from the top of the
  * scrolled part. */

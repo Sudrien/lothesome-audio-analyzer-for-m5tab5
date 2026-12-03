@@ -41,6 +41,12 @@ int main(void)
         CHECK(set_at(MENU_GEAR_X(LW) + 40, 40, 0, LW) == SET_HIT_CLOSE, "the gear");
         CHECK(set_at(500, 50, 0, LW) == SET_HIT_NOTHING, "the title");
         CHECK(set_at(SET_BACK_X + SET_BACK_W / 2, 50, 500, LW) == SET_HIT_CLOSE, "BACK, scrolled");
+        /* 0052: "Exit to launcher", clear of the title and the gear's reach */
+        CHECK(set_exit_hit(SET_EXIT_X + SET_EXIT_W / 2, 50), "exit");
+        CHECK(!set_exit_hit(500, 50), "the title is not exit");
+        CHECK(!set_exit_hit(SET_EXIT_X + SET_EXIT_W / 2, SET_HEAD_H + 5), "below the header");
+        CHECK(SET_EXIT_X + SET_EXIT_W + 20 <= MENU_GEAR_X(LW) - MENU_GEAR_HIT_PAD, "exit clear of the gear");
+        CHECK(SET_EXIT_X - 20 > SET_BACK_X + SET_BACK_W + 20, "exit clear of BACK");
     }
 
     printf("the settings' buttons\n");

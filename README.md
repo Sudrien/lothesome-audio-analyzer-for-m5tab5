@@ -49,6 +49,8 @@ views, **FAST/SLOW** and **MON**, and under them the libraries the
 firmware is built from. Drag the screen up and down to scroll it; tap
 **BACK** or the gear to close it, and a view chosen there is drawn. The
 graph pauses while the settings are up; the meter keeps measuring.
+Under a launcher (Avoidant, or the analyzer installed in a launcher's
+slot) the settings' header has **TO LAUNCHER**, which goes back to it.
 
 - **BARS** -- the spectrum, one bar per pixel column. Bass is finer but
   slower to respond: 2.9 Hz resolution over a third of a second at the

@@ -42,6 +42,7 @@
 #include "audio_out.h"
 #include "feckless_abi.h"  /* 0039 */
 #include "feckless_box.h"  /* u-lothesome-0001 */
+#include "feckless_launcher.h"  /* 0052: the settings' way back */
 #include "gfx.h"
 #include "lcd.h"
 #include "tab5io.h"
@@ -705,6 +706,9 @@ static void draw_settings(void)
     draw_btn(SET_BACK_X, SET_BACK_Y, SET_BACK_W, SET_BACK_H, "BACK", false, COL_LABEL);
     land_text(SET_BACK_X + SET_BACK_W + 40, (SET_HEAD_H - ARK12_H * TITLE_SCALE) / 2, "Settings",
               TITLE_SCALE, COL_WHITE);
+    /* 0052: the way back, where a launcher is above */
+    if (feckless_launcher_present())
+        draw_btn(SET_EXIT_X, SET_BACK_Y, SET_EXIT_W, SET_BACK_H, "TO LAUNCHER", false, COL_LABEL);
     draw_gear(true);
     gfx_blit(0, gfx_h());
 }
@@ -1375,8 +1379,14 @@ void app_main(void)
                  * press that opened them is let go first. */
                 if (!down) {
                     if (set_press && !set_dragged) {
-                        const set_hit_t hit = set_at(set_x0, set_y0, s_set_scroll, s_w);
-                        if (hit == SET_HIT_CLOSE) {
+                        const set_hit_t hit = set_exit_hit(set_x0, set_y0) && feckless_launcher_present()
+                                              ? SET_HIT_EXIT : set_at(set_x0, set_y0, s_set_scroll, s_w);
+                        if (hit == SET_HIT_EXIT) {
+                            /* 0052: back to the launcher. Nothing to save:
+                             * the settings are the session's. */
+                            ESP_LOGI(TAG, "exit to the launcher");
+                            feckless_launcher_exit();
+                        } else if (hit == SET_HIT_CLOSE) {
                             s_set = false;
                             if (shown_source >= 0) {
                                 layout_for(shown_rate, shown_source);   /* a view chosen here too */

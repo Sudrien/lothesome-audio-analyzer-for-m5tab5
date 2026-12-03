@@ -17,25 +17,25 @@ dependencies:
   feckless_abi:
     git: https://github.com/Sudrien/feckless-libs-for-m5tab5.git
     path: components/feckless_abi
-    version: "v0.11.0"
+    version: "v0.13.0"
   feckless_drivers:
     git: https://github.com/Sudrien/feckless-libs-for-m5tab5.git
     path: components/feckless_drivers
-    version: "v0.11.0"
+    version: "v0.13.0"
   feckless_graphics_handler:
     git: https://github.com/Sudrien/feckless-libs-for-m5tab5.git
     path: components/feckless_graphics_handler
-    version: "v0.11.0"
+    version: "v0.13.0"
   usb_host_uac:
     git: https://github.com/Sudrien/feckless-libs-for-m5tab5.git
     path: components/usb_host_uac
-    version: "v0.11.0"
+    version: "v0.13.0"
   # 0050: the licences list (libversions.h), generated when elf/ is
   # configured, in place of cmake/libversions.cmake. A header only.
   feckless_libversions:
     git: https://github.com/Sudrien/feckless-libs-for-m5tab5.git
     path: components/feckless_libversions
-    version: "v0.11.0"
+    version: "v0.13.0"
 
   # u-lothesome-0001: a box. Every feckless pin above is feckless-libs' umode
   # branch, not a tag, while it is tested; the lock records its commit.
@@ -44,22 +44,22 @@ dependencies:
   feckless_box_libc:
     git: https://github.com/Sudrien/feckless-libs-for-m5tab5.git
     path: components/feckless_box_libc
-    version: "v0.11.0"
+    version: "v0.13.0"
   feckless_umode:
     git: https://github.com/Sudrien/feckless-libs-for-m5tab5.git
     path: components/feckless_umode
-    version: "v0.11.0"
+    version: "v0.13.0"
   feckless_box_calls:
     git: https://github.com/Sudrien/feckless-libs-for-m5tab5.git
     path: components/feckless_box_calls
-    version: "v0.11.0"
+    version: "v0.13.0"
   # u-lothesome-0006: feckless_box_calls requires it by name too (a boxed
   # app's NVS, u-feckless-0053), and a sibling required by name is fetched
   # only if the app's manifest names it. The analyzer keeps nothing in NVS.
   feckless_nvs_handler:
     git: https://github.com/Sudrien/feckless-libs-for-m5tab5.git
     path: components/feckless_nvs_handler
-    version: "v0.11.0"
+    version: "v0.13.0"
   # u-lothesome-0002: what feckless_box_calls needs that the analyzer did
   # not: it answers a boxed app's storage calls too (u-feckless-0007), so it
   # requires the storage handler, and that the FatFs and USB mass-storage
@@ -67,15 +67,22 @@ dependencies:
   feckless_storage_handler:
     git: https://github.com/Sudrien/feckless-libs-for-m5tab5.git
     path: components/feckless_storage_handler
-    version: "v0.11.0"
+    version: "v0.13.0"
   fatfs:
     git: https://github.com/Sudrien/feckless-libs-for-m5tab5.git
     path: components/fatfs
-    version: "v0.11.0"
+    version: "v0.13.0"
   usb_host_msc:
     git: https://github.com/Sudrien/feckless-libs-for-m5tab5.git
     path: components/usb_host_msc
-    version: "v0.11.0"
+    version: "v0.13.0"
+
+  # 0052: the way back to the launcher (feckless 9023: in a box's ELF its
+  # answer is the box's); in the ELF and the .bin alike.
+  feckless_launcher:
+    git: https://github.com/Sudrien/feckless-libs-for-m5tab5.git
+    path: components/feckless_launcher
+    version: "v0.13.0"
 
   # The FFT. Replaces arduinoFFT. Optimised for the P4 (dsps_fft2r_fc32
   # picks the arp4 assembly when it can). Its windows do not include
