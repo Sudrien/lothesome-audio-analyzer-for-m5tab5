@@ -7,26 +7,27 @@ source's Nyquist, a 1/3-octave RTA, a waterfall, and a sound level meter.
 
 ## Building
 
-Rev 2 Tabs (ST7121 panel) only. ESP-IDF 5.5 or later:
+Rev 2 Tabs (ST7121 panel) only. ESP-IDF 6.1 or later:
 
 ```
 cd m5tab5
 idf.py build flash monitor
 ```
 
-The analyzer itself is an ELF that the firmware loads with esp_elf; the
-build makes it in `build/elf/` and embeds it. Each release also
-publishes it alone, for a launcher on the same
+The analyzer itself is an ELF, run in a feckless box; the .bin is only
+the loader. The build makes the ELF in `build/elf/`, embeds it in the
+.bin, and copies it to `build/lothesome_analyzer.app.elf`, beside the
+.bin. Each release also publishes it alone, for a launcher on the same
 [feckless ABI](https://github.com/Sudrien/feckless-libs-for-m5tab5/tree/main/components/feckless_abi)
-(the tag in `m5tab5/main/idf_component.yml`).
+(feckless-libs' `main`, as pinned in `m5tab5/main/idf_component.yml`).
 
 ## Sources
 
 The analyzer uses the first of these it finds, and names it at the top of
 the screen:
 
-1. **A USB microphone** on the USB-A port, plugged in directly (not
-   through a hub). The label shows its sample rate when it isn't 48 kHz
+1. **A USB microphone** on the USB-A port, directly or through a hub.
+   The label shows its sample rate when it isn't 48 kHz
    and its dynamic range from its bit depth: 98 dB for 16-bit, 146 dB
    for 24-bit.
 2. **A headset on the 3.5 mm jack.** The jack senses a plug, not a

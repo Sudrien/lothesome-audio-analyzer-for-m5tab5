@@ -1426,3 +1426,11 @@ a build pinned to it no longer resolves. The 13 feckless pins in
 should move every feckless component from 7e35ac0 to main's head (v0.13.2,
 aac2260 at the time of writing); read the rest of its diff before
 committing it. *Not checked:* the re-resolve, a build.
+
+### u-lothesome-0012 -- the README brought up to date
+
+`README.md` only. Building: ESP-IDF 6.1 or later (the floor since
+u-lothesome-0001), the ELF run in a box, its copy beside the .bin
+(u-lothesome-0009), and feckless-libs followed at `main` rather than a tag
+(u-lothesome-0011). Sources: a USB microphone may sit behind a hub
+(u-lothesome-0010). *Not checked:* a microphone behind a hub on a board.
