@@ -185,6 +185,16 @@ dependencies:
       path: components/feckless_graphics_handler
       type: git
     version: a7d8852d0942ea6e00cb7dc9d09c2fa2024e4056
+  feckless_launcher:
+    component_hash: 378f0d06528022b74206ae64bedd1b567dfd850f23bc9225059a4e3af94d186f
+    dependencies:
+    - name: idf
+      version: '>=5.4.2'
+    source:
+      git: https://github.com/Sudrien/feckless-libs-for-m5tab5.git
+      path: components/feckless_launcher
+      type: git
+    version: bebd6b051f90635fcce070dc148fbcf22db6b367
   feckless_libversions:
     component_hash: 1aa5342d32f4be2610ba3bf82991bbcab86796ca48ca9ceaff8e60c41aaae57c
     dependencies:
@@ -281,6 +291,7 @@ direct_dependencies:
 - feckless_box_libc
 - feckless_drivers
 - feckless_graphics_handler
+- feckless_launcher
 - feckless_libversions
 - feckless_nvs_handler
 - feckless_storage_handler
@@ -288,6 +299,6 @@ direct_dependencies:
 - idf
 - usb_host_msc
 - usb_host_uac
-manifest_hash: ba5117c4ec1f92997223ce07c958eacd9da851cd7e15cce8d13b837154cf8a0e
+manifest_hash: 90e064d1484df1e0584efdac9a0be205764649b7034df748323d47038040dfe5
 target: esp32p4
 version: 3.0.0
