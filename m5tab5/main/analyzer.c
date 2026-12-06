@@ -41,6 +41,7 @@
 
 #include "audio_out.h"
 #include "feckless_abi.h"  /* 0039 */
+#include "feckless_abi_nvs.h"  /* u-lothesome-0013 */
 #include "feckless_box.h"  /* u-lothesome-0001 */
 #include "feckless_launcher.h"  /* 0052: the settings' way back */
 #include "gfx.h"
@@ -49,12 +50,15 @@
 #include "touch.h"        /* 0014 */
 #include "uac.h"          /* 0008 */
 #include "usbhost.h"      /* 0008 */
-#include "ark12.h"        /* 0006: glyphs, drawn turned */
+#include "ark12.h"        /* 0006: ARK12_H, the line height */
+#include "glyphs.h"       /* u-lothesome-0013: the glyphs, drawn turned */
+#include "i18n.h"         /* u-lothesome-0013: the screen's languages */
 
 #include "landmap.h"      /* 0006 */
 #include "menu.h"         /* 0036 */
 #include "libversions.h"  /* 0036: generated; 0050: by feckless_libversions(), elf/ */
 #include "monoring.h"     /* 0003 */
+#include "nvs_handler.h"  /* u-lothesome-0013: the language, kept */
 #include "spectrum.h"
 
 static const char *TAG = "analyzer";
@@ -267,7 +271,8 @@ static void freq_label(float hz, char *out, size_t out_len)
 /* ---- 0006: drawing in landscape on a portrait buffer ----
  * Everything below takes landscape coordinates and lands it where
  * landmap.h says. gfx's own text calls draw upright on the panel, so
- * text is drawn here from the Ark12 glyphs, turned. */
+ * text is drawn here from glyphs, turned (u-lothesome-0013: the ELF's
+ * own, glyphs.h). */
 
 static void land_fill(int x, int y, int w, int h, uint16_t c)
 {
@@ -281,34 +286,32 @@ static inline void hline(int x, int y, int w, uint16_t c)
     land_fill(x, y, w, 1, c);
 }
 
-/* ASCII only, which is all this program writes. A glyph the font does
- * not have is skipped, advancing by a narrow cell. */
+/* u-lothesome-0013: UTF-8, from the ELF's own glyphs (glyphs.h) -- ASCII
+ * and every character of the translations -- and no longer from
+ * ark12_glyph(), which read the launcher's tables with this build's
+ * sizes. A character not there is skipped by a narrow cell. */
+#define LAND_SKIP_W     (7)         /* src: Ark12's narrow cell and its gap, as before */
+
 static int land_text_w(const char *s, int scale)
 {
     int w = 0;
-    for (; *s; s++) {
-        int gw = ARK12_HALF_W;
-        uint16_t rows[ARK12_H];
-        if (!ark12_glyph((unsigned char)*s, &gw, rows)) gw = ARK12_HALF_W;
-        w += (gw + 1) * scale;
+    while (*s) {
+        const glyph_t *g = glyph_find(glyph_utf8(&s));
+        w += (g ? g->adv : LAND_SKIP_W) * scale;
     }
     return w;
 }
 
 static void land_text(int x, int y, const char *s, int scale, uint16_t c)
 {
-    for (; *s; s++) {
-        int gw = ARK12_HALF_W;
-        uint16_t rows[ARK12_H];
-        if (ark12_glyph((unsigned char)*s, &gw, rows)) {
-            for (int row = 0; row < ARK12_H; row++)
-                for (int col = 0; col < gw; col++)
-                    if (rows[row] & (1u << col))
-                        land_fill(x + col * scale, y + row * scale, scale, scale, c);
-        } else {
-            gw = ARK12_HALF_W;
-        }
-        x += (gw + 1) * scale;
+    while (*s) {
+        const glyph_t *g = glyph_find(glyph_utf8(&s));
+        if (!g) { x += LAND_SKIP_W * scale; continue; }
+        for (int row = 0; row < GLYPH_H; row++)
+            for (int col = 0; col < g->w; col++)
+                if (g->rows[row] & (1u << col))
+                    land_fill(x + col * scale, y + row * scale, scale, scale, c);
+        x += g->adv * scale;
     }
 }
 
@@ -360,7 +363,7 @@ static void draw_waterfall_static(void)
         const int y = s_wf_top + (int)((float)sec * WF_ROWS_PER_SEC);
         if (y > s_wf_top + s_wf_h - label_h) break;
         char buf[16];    /* 0017: room for any int, as -Wformat-truncation wants */
-        if (sec == 0) snprintf(buf, sizeof(buf), "now");
+        if (sec == 0) snprintf(buf, sizeof(buf), "%s", _("now"));
         else          snprintf(buf, sizeof(buf), "-%d s", sec);
         const int tw = land_text_w(buf, LABEL_SCALE);
         land_text(s_left - tw - 8, sec == 0 ? y : y - label_h / 2, buf, LABEL_SCALE, COL_LABEL);
@@ -385,7 +388,7 @@ static void draw_waterfall_static(void)
 static void draw_static(void)
 {
     land_fill(0, 0, s_w, s_h, COL_BLACK);
-    land_text(10, 4, "Lothesome Audio Analyzer", TITLE_SCALE, COL_WHITE);
+    land_text(10, 4, same("Lothesome Audio Analyzer"), TITLE_SCALE, COL_WHITE);
 
     for (int h = 0; h <= s_graph_h; h++) {
         int r, g;
@@ -414,7 +417,7 @@ static void draw_static(void)
         const int tw = land_text_w(buf, LABEL_SCALE);
         land_text(s_left - tw - 8, y - label_h / 2, buf, LABEL_SCALE, COL_LABEL);
     }
-    land_text(10, s_top - label_h - 4, "dBFS", LABEL_SCALE, COL_LABEL);
+    land_text(10, s_top - label_h - 4, same("dBFS"), LABEL_SCALE, COL_LABEL);
 
     /* 0016: the 1/3-octave view labels its octave centres, under the
      * bands, which are evenly spaced slots rather than the log axis. */
@@ -517,9 +520,9 @@ static void repaint_rows(int xs, int w, int y_top, int y_bot, int bar_top_y, int
  */
 typedef enum { SRC_BUILTIN, SRC_JACK, SRC_USB, SRC_COUNT } source_t;
 
-static const char *const k_source_name[SRC_COUNT] = {
-    [SRC_BUILTIN] = "built-in mics",
-    [SRC_JACK]    = "headset jack",
+static const char *const k_source_name[SRC_COUNT] = {     /* u-lothesome-0013: _() where drawn */
+    [SRC_BUILTIN] = N_("built-in mics"),
+    [SRC_JACK]    = N_("headset jack"),
     [SRC_USB]     = "USB",
 };
 
@@ -554,6 +557,28 @@ static bool mon_possible(int src)
 }
 
 /* ---- 0036: the gear; 0051: the settings screen behind it ---- */
+
+/* u-lothesome-0013: the language, the one setting kept across a power-off,
+ * in the NVS namespace a launcher gives the analyzer (Avoidant's: the
+ * file's name to its first '_', "lothesome"; standalone.c names the
+ * same). Nothing else is kept: the view, the weighting and MON are the
+ * session's, as before. */
+#define LANG_NS     "lothesome"
+#define LANG_KEY    "lang"
+
+static void lang_set(i18n_lang_t l)
+{
+    i18n_set_lang(l);
+    const esp_err_t e = nvsh_set_u8(LANG_NS, LANG_KEY, (uint8_t)i18n_lang());
+    ESP_LOGI(TAG, "language: %d%s", (int)i18n_lang(), e == ESP_OK ? "" : " (not kept)");
+}
+
+static void lang_init(void)
+{
+    i18n_init();
+    uint8_t v = 0;
+    if (nvsh_get_u8(LANG_NS, LANG_KEY, &v) == ESP_OK) i18n_set_lang((i18n_lang_t)v);
+}
 
 static bool s_set;              /* 0051: the settings screen is up */
 static int  s_set_scroll;       /* how far its scrolled part has moved up, px */
@@ -609,14 +634,14 @@ static void draw_tags(void)
     land_fill(x0, TAG_Y, x1 - x0, ARK12_H * LABEL_SCALE, COL_BLACK);
     int x = x1;
     if (s_mode == MODE_OCT) {
-        const char *t = s_oct_slow ? "SLOW" : "FAST";
+        const char *t = s_oct_slow ? _("SLOW") : _("FAST");
         x -= land_text_w(t, LABEL_SCALE);
         land_text(x, TAG_Y, t, LABEL_SCALE, COL_LABEL);
         x -= 24;
     }
     if (s_mon_want) {
-        x -= land_text_w("MON", LABEL_SCALE);
-        land_text(x, TAG_Y, "MON", LABEL_SCALE, mon_possible(s_source) ? COL_WHITE : COL_BASE);
+        x -= land_text_w(same("MON"), LABEL_SCALE);
+        land_text(x, TAG_Y, same("MON"), LABEL_SCALE, mon_possible(s_source) ? COL_WHITE : COL_BASE);
     }
 }
 
@@ -637,35 +662,42 @@ static void draw_top_right(void)
  */
 static void draw_settings(void)
 {
-    static const char *const names[MODE_COUNT] = { "BARS", "1/3 OCT", "FALL" };   /* 0016 */
+    static const char *const names[MODE_COUNT] = { N_("BARS"), "1/3 OCT", N_("FALL") };   /* 0016; u-lothesome-0013: _() where drawn */
     s_set_scroll = set_clamp_scroll(s_set_scroll, LIBVERSIONS_COUNT, LIC_LINE, LAND_H);
     const int oy = SET_HEAD_H - s_set_scroll;          /* the scrolled part's top */
     const int lab = (SET_LABEL_H - ARK12_H * LABEL_SCALE) / 2;
     land_fill(0, 0, LAND_W, LAND_H, COL_BLACK);
 
-    land_text(SET_LEFT, oy + lab, "View", LABEL_SCALE, COL_LABEL);
+    land_text(SET_LEFT, oy + lab, _("View"), LABEL_SCALE, COL_LABEL);
     for (int i = 0; i < MODE_COUNT; i++)
-        draw_btn(set_btn_x(i), oy + set_btn_y(0), SET_BTN_W, SET_BTN_H, names[i],
+        draw_btn(set_btn_x(i), oy + set_btn_y(0), SET_BTN_W, SET_BTN_H, _(names[i]),
                  (int)s_mode == i, COL_LABEL);
 
     /* The weighting is the 1/3-octave view's; dim in the others, and
      * still changed by a press, for when that view is chosen. */
     const uint16_t wink = s_mode == MODE_OCT ? COL_LABEL : COL_BASE;
     land_text(SET_LEFT, oy + SET_SECTION_H + lab,
-              s_mode == MODE_OCT ? "1/3-octave weighting" : "1/3-octave weighting, in 1/3 OCT",
+              s_mode == MODE_OCT ? _("1/3-octave weighting") : _("1/3-octave weighting, in 1/3 OCT"),
               LABEL_SCALE, COL_LABEL);
-    draw_btn(set_btn_x(0), oy + set_btn_y(1), SET_BTN_W, SET_BTN_H, "FAST",
+    draw_btn(set_btn_x(0), oy + set_btn_y(1), SET_BTN_W, SET_BTN_H, _("FAST"),
              !s_oct_slow && s_mode == MODE_OCT, wink);
-    draw_btn(set_btn_x(1), oy + set_btn_y(1), SET_BTN_W, SET_BTN_H, "SLOW",
+    draw_btn(set_btn_x(1), oy + set_btn_y(1), SET_BTN_W, SET_BTN_H, _("SLOW"),
              s_oct_slow && s_mode == MODE_OCT, wink);
 
     const bool can = mon_possible(s_source);
-    land_text(SET_LEFT, oy + 2 * SET_SECTION_H + lab, "Monitor: a headset hears its own microphone",
+    land_text(SET_LEFT, oy + 2 * SET_SECTION_H + lab, _("Monitor: a headset hears its own microphone"),
               LABEL_SCALE, COL_LABEL);
     draw_btn(set_btn_x(0), oy + set_btn_y(2), 2 * SET_BTN_W + SET_BTN_GAP, SET_BTN_H,
-             !can ? (s_mon_want ? "MON on - no headset" : "MON - no headset")
-                  : (s_mon_want ? "MON on" : "MON off"),
+             !can ? (s_mon_want ? _("MON on - no headset") : _("MON - no headset"))
+                  : (s_mon_want ? _("MON on") : _("MON off")),
              s_mon_want && can, can ? COL_LABEL : COL_BASE);
+
+    /* u-lothesome-0013: the language, each in its own name, the one in use
+     * lit; menu.h has where */
+    land_text(SET_LEFT, oy + SET_LANG_Y + lab, _("Language"), LABEL_SCALE, COL_LABEL);
+    for (int i = 0; i < SET_LANGS; i++)
+        draw_btn(set_lang_btn_x(i), oy + set_lang_btn_y(i), SET_BTN_W, SET_BTN_H,
+                 i18n_lang_name((i18n_lang_t)i), (int)i18n_lang() == i, COL_LABEL);
 
     /* the libraries */
     static int cw[3];
@@ -679,8 +711,8 @@ static void draw_settings(void)
     const int gap = 40, x0 = SET_LEFT, x1 = x0 + cw[0] + gap, x2 = x1 + cw[1] + gap;
     int y = oy + set_libs_y();
     hline(0, y, LAND_W - SET_SCROLL_W, COL_BASE);
-    land_text(SET_LEFT, y + 20, "Libraries", LABEL_SCALE, COL_LABEL);
-    land_text(SET_LEFT + land_text_w("Libraries", LABEL_SCALE) + 30, y + 20,
+    land_text(SET_LEFT, y + 20, _("Libraries"), LABEL_SCALE, COL_LABEL);
+    land_text(SET_LEFT + land_text_w(_("Libraries"), LABEL_SCALE) + 30, y + 20,
               "github.com/Sudrien/lothesome-audio-analyzer-for-m5tab5", LABEL_SCALE, COL_BASE);
     y += SET_LIBS_HEAD_H;
     for (int i = 0; i < LIBVERSIONS_COUNT && y < LAND_H; i++, y += LIC_LINE) {
@@ -703,12 +735,12 @@ static void draw_settings(void)
     /* the header, over what scrolled under it */
     land_fill(0, 0, LAND_W, SET_HEAD_H, COL_BLACK);
     hline(0, SET_HEAD_H - 1, LAND_W, COL_GRID);
-    draw_btn(SET_BACK_X, SET_BACK_Y, SET_BACK_W, SET_BACK_H, "BACK", false, COL_LABEL);
-    land_text(SET_BACK_X + SET_BACK_W + 40, (SET_HEAD_H - ARK12_H * TITLE_SCALE) / 2, "Settings",
+    draw_btn(SET_BACK_X, SET_BACK_Y, SET_BACK_W, SET_BACK_H, _("BACK"), false, COL_LABEL);
+    land_text(SET_BACK_X + SET_BACK_W + 40, (SET_HEAD_H - ARK12_H * TITLE_SCALE) / 2, _("Settings"),
               TITLE_SCALE, COL_WHITE);
     /* 0052: the way back, where a launcher is above */
     if (feckless_launcher_present())
-        draw_btn(SET_EXIT_X, SET_BACK_Y, SET_EXIT_W, SET_BACK_H, "TO LAUNCHER", false, COL_LABEL);
+        draw_btn(SET_EXIT_X, SET_BACK_Y, SET_EXIT_W, SET_BACK_H, _("TO LAUNCHER"), false, COL_LABEL);
     draw_gear(true);
     gfx_blit(0, gfx_h());
 }
@@ -1100,7 +1132,7 @@ static void draw_source(int src)
     const int x = 560, y = 14, h = ARK12_H * LABEL_SCALE, x_end = MENU_GEAR_X(LAND_W) - 14;   /* 0015, 0036 */
     land_fill(x, y, x_end - x, h, COL_BLACK);
     if (src != SRC_USB) {
-        land_text(x, y, k_source_name[src], LABEL_SCALE, COL_LABEL);
+        land_text(x, y, _(k_source_name[src]), LABEL_SCALE, COL_LABEL);
     } else {
         /* 0033: the suffix whole, the product name cut until it fits --
          * by width, not characters, so no name runs into the buttons. */
@@ -1192,7 +1224,7 @@ static void draw_meters(void)
     land_fill(x, y, x_end - x, h, COL_BLACK);
     land_text(x, y, buf, LABEL_SCALE, COL_LABEL);
     land_fill(cx, TAG_Y, 80, h, COL_BLACK);
-    if (s_pub_clip) land_text(cx, TAG_Y, "CLIP", LABEL_SCALE, COL_CLIP);
+    if (s_pub_clip) land_text(cx, TAG_Y, same("CLIP"), LABEL_SCALE, COL_CLIP);
     land_blit(x, x_end);
 }
 
@@ -1210,6 +1242,7 @@ void app_main(void)
 {
     feckless_abi_require();     /* 0039: ties the ELF to the launcher's ABI */
     feckless_abi_require_box(); /* u-lothesome-0001: and to a box */
+    feckless_abi_require_nvs(); /* u-lothesome-0013: the language, kept */
 
     /*
      * 0005: the line to start copying from, as the player has it.
@@ -1225,6 +1258,8 @@ void app_main(void)
                  d ? d->version : "?", d ? d->idf_ver : "?",
                  d ? d->date : "?", d ? d->time : "?");
     }
+
+    lang_init();                /* u-lothesome-0013: before anything is drawn */
 
     /* The bus and the expanders first: LCD_RST and the codecs are on them. */
     ESP_ERROR_CHECK(tab5io_init());
@@ -1383,7 +1418,8 @@ void app_main(void)
                                               ? SET_HIT_EXIT : set_at(set_x0, set_y0, s_set_scroll, s_w);
                         if (hit == SET_HIT_EXIT) {
                             /* 0052: back to the launcher. Nothing to save:
-                             * the settings are the session's. */
+                             * the settings are the session's (the language,
+                             * u-lothesome-0013, was kept when it was chosen). */
                             ESP_LOGI(TAG, "exit to the launcher");
                             feckless_launcher_exit();
                         } else if (hit == SET_HIT_CLOSE) {
@@ -1408,6 +1444,10 @@ void app_main(void)
                              * bars glide to the new weighting rather than jump. */
                             s_oct_slow = hit == SET_HIT_SLOW;
                             ESP_LOGI(TAG, "1/3 octave: %s", s_oct_slow ? "slow" : "fast");   /* 0021 */
+                            draw_settings();
+                        } else if (hit >= SET_HIT_LANG && hit < SET_HIT_LANG + SET_LANGS) {
+                            /* u-lothesome-0013: the language, at once, and kept */
+                            lang_set((i18n_lang_t)(hit - SET_HIT_LANG));
                             draw_settings();
                         } else if (hit == SET_HIT_MON) {
                             s_mon_want = !s_mon_want;                   /* 0030 */

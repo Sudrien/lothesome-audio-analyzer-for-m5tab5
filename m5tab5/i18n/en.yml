@@ -1,0 +1,49 @@
+# en -- the screen's text. Edit the values; the keys are the
+# English in the source and are rewritten by ./tools/i18n.py extract.
+# ~ means not translated: the board shows the key. Then run
+# ./tools/i18n.py compile and commit main/i18n_tab.c with this file.
+# Format: tools/i18n.py's docstring.
+
+en:
+  singular:
+    # analyzer.c
+    "1/3-octave weighting": ~
+    # analyzer.c
+    "1/3-octave weighting, in 1/3 OCT": ~
+    # analyzer.c
+    "BACK": ~
+    # analyzer.c
+    "BARS": ~
+    # analyzer.c
+    "FALL": ~
+    # analyzer.c
+    "FAST": ~
+    # analyzer.c
+    "Language": ~
+    # analyzer.c
+    "Libraries": ~
+    # analyzer.c
+    "MON - no headset": ~
+    # analyzer.c
+    "MON off": ~
+    # analyzer.c
+    "MON on": ~
+    # analyzer.c
+    "MON on - no headset": ~
+    # analyzer.c
+    "Monitor: a headset hears its own microphone": ~
+    # analyzer.c
+    "SLOW": ~
+    # analyzer.c
+    "Settings": ~
+    # analyzer.c
+    "TO LAUNCHER": ~
+    # analyzer.c
+    "View": ~
+    # analyzer.c
+    "built-in mics": ~
+    # analyzer.c
+    "headset jack": ~
+    # analyzer.c
+    "now": ~
+  plural:

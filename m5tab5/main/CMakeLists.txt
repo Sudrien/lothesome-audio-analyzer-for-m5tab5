@@ -6,8 +6,11 @@ idf_build_get_property(_lothesome_elf LOTHESOME_ELF)
 if(_lothesome_elf)
     idf_component_register(
         SRCS "analyzer.c"
+             "i18n.c" "i18n_tab.c" "inflate.c"   # u-lothesome-0013: the screen's languages (tools/i18n.py)
+             "glyphs_tab.c"                      # u-lothesome-0013: its glyphs (tools/gen_glyphs.py)
         INCLUDE_DIRS "."
         REQUIRES feckless_abi feckless_drivers feckless_graphics_handler
+                 feckless_abi_nvs feckless_nvs_handler   # u-lothesome-0013: the language, kept
                  feckless_libversions   # 0050: libversions.h; nothing linked
                  esp-dsp esp_timer
                  esp_app_format   # 0005: esp_app_get_description()
@@ -21,6 +24,7 @@ idf_component_register(
     SRCS "standalone.c"
     PRIV_REQUIRES feckless_abi
                   feckless_umode feckless_box_calls   # u-lothesome-0001: the box
+                  feckless_nvs_handler   # u-lothesome-0013: NVS up, and named for the box
                   feckless_drivers feckless_graphics_handler   # u-lothesome-0004: the board first
                   feckless_launcher   # 0052: the way back, when the analyzer asks
 )

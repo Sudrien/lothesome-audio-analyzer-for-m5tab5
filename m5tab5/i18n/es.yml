@@ -1,0 +1,49 @@
+# es -- the screen's text. Edit the values; the keys are the
+# English in the source and are rewritten by ./tools/i18n.py extract.
+# ~ means not translated: the board shows the key. Then run
+# ./tools/i18n.py compile and commit main/i18n_tab.c with this file.
+# Format: tools/i18n.py's docstring.
+
+es:
+  singular:
+    # analyzer.c
+    "1/3-octave weighting": "Ponderación de 1/3 de octava"
+    # analyzer.c
+    "1/3-octave weighting, in 1/3 OCT": "Ponderación de 1/3 de octava, en 1/3 OCT"
+    # analyzer.c
+    "BACK": "ATRÁS"
+    # analyzer.c
+    "BARS": "BARRAS"
+    # analyzer.c
+    "FALL": "CASCADA"
+    # analyzer.c
+    "FAST": "RÁPIDO"
+    # analyzer.c
+    "Language": "Idioma"
+    # analyzer.c
+    "Libraries": "Bibliotecas"
+    # analyzer.c
+    "MON - no headset": "MON - sin cascos"
+    # analyzer.c
+    "MON off": "MON apagado"
+    # analyzer.c
+    "MON on": "MON activo"
+    # analyzer.c
+    "MON on - no headset": "MON activo - sin cascos"
+    # analyzer.c
+    "Monitor: a headset hears its own microphone": "Monitor: unos cascos oyen su propio micrófono"
+    # analyzer.c
+    "SLOW": "LENTO"
+    # analyzer.c
+    "Settings": "Ajustes"
+    # analyzer.c
+    "TO LAUNCHER": "AL LANZADOR"
+    # analyzer.c
+    "View": "Vista"
+    # analyzer.c
+    "built-in mics": "micros internos"
+    # analyzer.c
+    "headset jack": "conector de cascos"
+    # analyzer.c
+    "now": "ahora"
+  plural:

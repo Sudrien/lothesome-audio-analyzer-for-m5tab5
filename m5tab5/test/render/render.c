@@ -12,7 +12,8 @@
  * picture is the landscape the panel shows, and saved as a PPM per view.
  *
  * Nothing here is a measurement. It is for seeing the layout, the text,
- * the colours and the views before flashing.
+ * the colours and the views before flashing. u-lothesome-0013: in any
+ * of the seven languages, RENDER_LANG=0..6.
  *
  * SPDX-License-Identifier: MIT
  */
@@ -154,6 +155,10 @@ static void run(view_mode_t mode, uint32_t rate, int src, const char *path)
 
 int main(void)
 {
+    /* u-lothesome-0013: RENDER_LANG=0..6, an i18n_lang_t, for the pictures
+     * in another language; English without it */
+    i18n_init();
+    if (getenv("RENDER_LANG")) i18n_set_lang((i18n_lang_t)atoi(getenv("RENDER_LANG")));
     setup();
     run(MODE_SPECTRUM,  48000, SRC_USB,     "bars.ppm");
     run(MODE_OCT,       48000, SRC_USB,     "oct.ppm");

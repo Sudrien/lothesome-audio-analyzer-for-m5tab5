@@ -46,8 +46,9 @@ stereo, at 16 bits.
 ## Views
 
 The gear, top right, opens the settings, the whole screen: the three
-views, **FAST/SLOW** and **MON**, and under them the libraries the
-firmware is built from. Drag the screen up and down to scroll it; tap
+views, **FAST/SLOW**, **MON** and the language -- English, 简体中文,
+日本語, Español, Português, Français or Italiano, kept across a power-off
+-- and under them the libraries the firmware is built from. Drag the screen up and down to scroll it; tap
 **BACK** or the gear to close it, and a view chosen there is drawn. The
 graph pauses while the settings are up; the meter keeps measuring.
 Under a launcher (Avoidant, or the analyzer installed in a launcher's

@@ -1,0 +1,49 @@
+# fr -- the screen's text. Edit the values; the keys are the
+# English in the source and are rewritten by ./tools/i18n.py extract.
+# ~ means not translated: the board shows the key. Then run
+# ./tools/i18n.py compile and commit main/i18n_tab.c with this file.
+# Format: tools/i18n.py's docstring.
+
+fr:
+  singular:
+    # analyzer.c
+    "1/3-octave weighting": "Pondération temporelle 1/3 d'octave"
+    # analyzer.c
+    "1/3-octave weighting, in 1/3 OCT": "Pondération temporelle 1/3 d'octave, en 1/3 OCT"
+    # analyzer.c
+    "BACK": "RETOUR"
+    # analyzer.c
+    "BARS": "BARRES"
+    # analyzer.c
+    "FALL": "CASCADE"
+    # analyzer.c
+    "FAST": "RAPIDE"
+    # analyzer.c
+    "Language": "Langue"
+    # analyzer.c
+    "Libraries": "Bibliothèques"
+    # analyzer.c
+    "MON - no headset": "MON - sans casque"
+    # analyzer.c
+    "MON off": "MON coupé"
+    # analyzer.c
+    "MON on": "MON activé"
+    # analyzer.c
+    "MON on - no headset": "MON activé - sans casque"
+    # analyzer.c
+    "Monitor: a headset hears its own microphone": "Retour : un casque entend son propre micro"
+    # analyzer.c
+    "SLOW": "LENT"
+    # analyzer.c
+    "Settings": "Réglages"
+    # analyzer.c
+    "TO LAUNCHER": "AU LANCEUR"
+    # analyzer.c
+    "View": "Affichage"
+    # analyzer.c
+    "built-in mics": "micros intégrés"
+    # analyzer.c
+    "headset jack": "prise casque"
+    # analyzer.c
+    "now": "maint."
+  plural:

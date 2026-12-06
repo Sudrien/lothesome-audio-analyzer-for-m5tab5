@@ -1,0 +1,49 @@
+# zh-CN -- the screen's text. Edit the values; the keys are the
+# English in the source and are rewritten by ./tools/i18n.py extract.
+# ~ means not translated: the board shows the key. Then run
+# ./tools/i18n.py compile and commit main/i18n_tab.c with this file.
+# Format: tools/i18n.py's docstring.
+
+zh-CN:
+  singular:
+    # analyzer.c
+    "1/3-octave weighting": "1/3 倍频程时间计权"
+    # analyzer.c
+    "1/3-octave weighting, in 1/3 OCT": "1/3 倍频程时间计权，用于 1/3 OCT"
+    # analyzer.c
+    "BACK": "返回"
+    # analyzer.c
+    "BARS": "柱状"
+    # analyzer.c
+    "FALL": "瀑布"
+    # analyzer.c
+    "FAST": "快"
+    # analyzer.c
+    "Language": "语言"
+    # analyzer.c
+    "Libraries": "库"
+    # analyzer.c
+    "MON - no headset": "MON - 无耳机"
+    # analyzer.c
+    "MON off": "MON 关"
+    # analyzer.c
+    "MON on": "MON 开"
+    # analyzer.c
+    "MON on - no headset": "MON 开 - 无耳机"
+    # analyzer.c
+    "Monitor: a headset hears its own microphone": "监听：耳机听到自己的麦克风"
+    # analyzer.c
+    "SLOW": "慢"
+    # analyzer.c
+    "Settings": "设置"
+    # analyzer.c
+    "TO LAUNCHER": "返回启动器"
+    # analyzer.c
+    "View": "视图"
+    # analyzer.c
+    "built-in mics": "内置麦克风"
+    # analyzer.c
+    "headset jack": "耳机插孔"
+    # analyzer.c
+    "now": "现在"
+  plural:

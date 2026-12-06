@@ -60,6 +60,14 @@ static inline bool menu_gear_hit(int x, int y, int lw)
 #define SET_SECTIONS        (3)         /* view, 1/3-octave weighting, monitor */
 #define SET_SECTION_H       (SET_LABEL_H + SET_BTN_H + SET_GAP)
 #define SET_LIBS_HEAD_H     (64)        /* a rule, "Libraries", the repository */
+/* u-lothesome-0013: the language, after the three: a label and two rows of
+ * buttons, four and three, one a language in its own name, in
+ * i18n_lang_t's order. */
+#define SET_LANGS           (7)         /* src: i18n.h I18N_LANG_COUNT */
+#define SET_LANG_PER_ROW    (4)
+#define SET_LANG_ROWS       ((SET_LANGS + SET_LANG_PER_ROW - 1) / SET_LANG_PER_ROW)
+#define SET_LANG_Y          (SET_SECTIONS * SET_SECTION_H)
+#define SET_LANG_H          (SET_LABEL_H + SET_LANG_ROWS * SET_BTN_H + (SET_LANG_ROWS - 1) * SET_BTN_GAP + SET_GAP)
 #define SET_SCROLL_W        (10)        /* where the screen is, at the right edge */
 #define SET_SLOP            (16)        /* a finger moving this far drags, not taps */
 
@@ -73,6 +81,7 @@ typedef enum {
     SET_HIT_SLOW,
     SET_HIT_MON,            /* section 2: one button, two wide */
     SET_HIT_EXIT,           /* 0052: the header's "Exit to launcher", when there is one */
+    SET_HIT_LANG,           /* u-lothesome-0013: the language section, SET_HIT_LANG + i18n_lang_t */
 } set_hit_t;
 
 /* 0052: "Exit to launcher" in the header, between the title and the gear,
@@ -91,7 +100,11 @@ static inline int set_btn_x(int b) { return SET_LEFT + b * (SET_BTN_W + SET_BTN_
 
 /* Where the libraries' heading starts, and how tall the whole scrolled
  * part is with n of them at line_h a line. */
-static inline int set_libs_y(void) { return SET_SECTIONS * SET_SECTION_H; }
+static inline int set_libs_y(void) { return SET_LANG_Y + SET_LANG_H; }   /* u-lothesome-0013: after the language */
+
+/* u-lothesome-0013: language i's button, from the top of the scrolled part. */
+static inline int set_lang_btn_y(int i) { return SET_LANG_Y + SET_LABEL_H + (i / SET_LANG_PER_ROW) * (SET_BTN_H + SET_BTN_GAP); }
+static inline int set_lang_btn_x(int i) { return SET_LEFT + (i % SET_LANG_PER_ROW) * (SET_BTN_W + SET_BTN_GAP); }
 static inline int set_content_h(int n, int line_h)
 {
     return set_libs_y() + SET_LIBS_HEAD_H + n * line_h + SET_GAP;
@@ -122,6 +135,22 @@ static inline set_hit_t set_at(int x, int y, int scroll, int lw)
     }
     const int cy = y - SET_HEAD_H + scroll;
     if (cy >= set_libs_y()) return SET_HIT_NOTHING;
+    if (cy >= SET_LANG_Y) {
+        /* u-lothesome-0013: the language's two rows; the gap between them
+         * goes to the nearer, as the gaps between buttons do */
+        const int in = cy - SET_LANG_Y - SET_LABEL_H;
+        if (in < 0 || x < SET_LEFT - SET_BTN_GAP) return SET_HIT_NOTHING;
+        int row = (in + SET_BTN_GAP / 2) / (SET_BTN_H + SET_BTN_GAP);
+        if (row >= SET_LANG_ROWS) row = SET_LANG_ROWS - 1;
+        int b = (x - SET_LEFT + SET_BTN_GAP / 2) / (SET_BTN_W + SET_BTN_GAP);
+        if (b < 0) b = 0;
+        const int in_row = row < SET_LANG_ROWS - 1 ? SET_LANG_PER_ROW : SET_LANGS - row * SET_LANG_PER_ROW;
+        if (b >= in_row) {
+            if (x >= SET_LEFT + in_row * (SET_BTN_W + SET_BTN_GAP)) return SET_HIT_NOTHING;
+            b = in_row - 1;
+        }
+        return (set_hit_t)(SET_HIT_LANG + row * SET_LANG_PER_ROW + b);
+    }
     const int s = cy / SET_SECTION_H, in = cy - s * SET_SECTION_H;
     if (in < SET_LABEL_H) return SET_HIT_NOTHING;
     int b = (x - SET_LEFT + SET_BTN_GAP / 2) / (SET_BTN_W + SET_BTN_GAP);

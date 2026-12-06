@@ -22,6 +22,7 @@
 #include "feckless_umode_load.h"
 #include "gfx.h"
 #include "lcd.h"
+#include "nvs_handler.h"            /* u-lothesome-0013 */
 #include "tab5io.h"
 #include "touch.h"
 
@@ -42,6 +43,13 @@ void app_main(void)
         return;
     }
     touch_init(tab5io_bus(), LCD_H_RES, LCD_V_RES);     /* the analyzer copes without */
+
+    /* u-lothesome-0013: NVS up, and the one namespace the box answers in
+     * named -- "lothesome", as Avoidant names it from the ELF's file name --
+     * for the language. Without it the analyzer runs in English. */
+    if (nvsh_init() != ESP_OK) ESP_LOGE("standalone", "no NVS: the language will not be kept");
+    static const char *const ns[] = { "lothesome" };
+    if (!feckless_box_calls_nvs(ns, 1)) ESP_LOGE("standalone", "no NVS namespace for the box");
 
     /* The box: the largest PSRAM block less 3 MB for this firmware (the
      * framebuffer and the drivers' buffers come after), at most 16 MB; 64 KB

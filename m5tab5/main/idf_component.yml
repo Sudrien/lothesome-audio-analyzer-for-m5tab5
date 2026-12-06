@@ -41,6 +41,11 @@ dependencies:
   # branch, not a tag, while it is tested; the lock records its commit.
   # feckless_box_libc goes into the ELF (feckless_abi_box_elf()); the box
   # itself, feckless_umode and feckless_box_calls, into standalone.c's .bin.
+  # u-lothesome-0013: the ABI's nvs section, for the language.
+  feckless_abi_nvs:
+    git: https://github.com/Sudrien/feckless-libs-for-m5tab5.git
+    path: components/feckless_abi_nvs
+    version: "main"
   feckless_box_libc:
     git: https://github.com/Sudrien/feckless-libs-for-m5tab5.git
     path: components/feckless_box_libc
@@ -55,7 +60,8 @@ dependencies:
     version: "main"
   # u-lothesome-0006: feckless_box_calls requires it by name too (a boxed
   # app's NVS, u-feckless-0053), and a sibling required by name is fetched
-  # only if the app's manifest names it. The analyzer keeps nothing in NVS.
+  # only if the app's manifest names it. u-lothesome-0013: and the analyzer
+  # keeps its language in NVS, through the ABI's nvs section, below.
   feckless_nvs_handler:
     git: https://github.com/Sudrien/feckless-libs-for-m5tab5.git
     path: components/feckless_nvs_handler

@@ -78,12 +78,38 @@ int main(void)
         CHECK(set_btn_x(2) + SET_BTN_W < LW - SET_SCROLL_W, "the row fits");
     }
 
+    printf("the language\n");    /* u-lothesome-0013 */
+    {
+        CHECK(set_lang_btn_x(3) + SET_BTN_W <= LW - SET_SCROLL_W - 20, "four in a row, clear of the bar: %d",
+              set_lang_btn_x(3) + SET_BTN_W);
+        for (int sc = 0; sc <= 300; sc += 300)
+            for (int i = 0; i < SET_LANGS; i++) {
+                const int x = set_lang_btn_x(i) + SET_BTN_W / 2, y = SET_HEAD_H + set_lang_btn_y(i) + 48 - sc;
+                if (y < SET_HEAD_H) continue;
+                CHECK(set_at(x, y, sc, LW) == (set_hit_t)(SET_HIT_LANG + i), "language %d, scrolled %d", i, sc);
+                CHECK(set_at(set_lang_btn_x(i) + 2, y, sc, LW) == (set_hit_t)(SET_HIT_LANG + i), "language %d's left edge", i);
+            }
+        const int y0 = SET_HEAD_H + set_lang_btn_y(0), y4 = SET_HEAD_H + set_lang_btn_y(4);
+        CHECK(set_at(set_lang_btn_x(0) + 10, y0 - 5, 0, LW) == SET_HIT_NOTHING, "the label over them");
+        CHECK(set_at(set_lang_btn_x(0) + 10, y4 - SET_BTN_GAP / 2 - 1, 0, LW) == (set_hit_t)(SET_HIT_LANG + 0),
+              "the gap between the rows, upper half");
+        CHECK(set_at(set_lang_btn_x(0) + 10, y4 - SET_BTN_GAP / 2 + 1, 0, LW) == (set_hit_t)(SET_HIT_LANG + 4),
+              "the gap between the rows, lower half");
+        CHECK(set_at(set_lang_btn_x(3) + 50, y4 + 48, 0, LW) == SET_HIT_NOTHING, "no eighth");
+        CHECK(set_at(set_lang_btn_x(2) + SET_BTN_W + 4, y4 + 48, 0, LW) == (set_hit_t)(SET_HIT_LANG + 6), "the last's gap");
+        CHECK(set_at(set_lang_btn_x(3) + SET_BTN_W + SET_BTN_GAP + 40, y0 + 48, 0, LW) == SET_HIT_NOTHING,
+              "right of the fourth");
+        CHECK(set_at(10, y0 + 48, 0, LW) == SET_HIT_NOTHING, "left of the first");
+        CHECK(set_at(set_btn_x(0) + 10, SET_HEAD_H + set_btn_y(2) + 48, 0, LW) == SET_HIT_MON, "mon above, still");
+    }
+
     printf("the libraries and the scroll\n");
     {
         /* 21 libraries at 34 px, as a board build has them */
         const int n = 21, line = 34, view = LH - SET_HEAD_H;
         const int total = set_content_h(n, line);
-        CHECK(total == 3 * (52 + 96 + 28) + 64 + n * line + 28, "content %d px", total);
+        /* u-lothesome-0013: and the language's label and two rows */
+        CHECK(total == 3 * (52 + 96 + 28) + (52 + 2 * 96 + 16 + 28) + 64 + n * line + 28, "content %d px", total);
         CHECK(set_max_scroll(n, line, LH) == total - view, "max %d", set_max_scroll(n, line, LH));
         CHECK(set_max_scroll(1, line, 2000) == 0, "no scroll when it fits");
         CHECK(set_clamp_scroll(-5, n, line, LH) == 0, "not above the top");

@@ -1,0 +1,49 @@
+# it -- the screen's text. Edit the values; the keys are the
+# English in the source and are rewritten by ./tools/i18n.py extract.
+# ~ means not translated: the board shows the key. Then run
+# ./tools/i18n.py compile and commit main/i18n_tab.c with this file.
+# Format: tools/i18n.py's docstring.
+
+it:
+  singular:
+    # analyzer.c
+    "1/3-octave weighting": "Ponderazione 1/3 d'ottava"
+    # analyzer.c
+    "1/3-octave weighting, in 1/3 OCT": "Ponderazione 1/3 d'ottava, in 1/3 OCT"
+    # analyzer.c
+    "BACK": "INDIETRO"
+    # analyzer.c
+    "BARS": "BARRE"
+    # analyzer.c
+    "FALL": "CASCATA"
+    # analyzer.c
+    "FAST": "VELOCE"
+    # analyzer.c
+    "Language": "Lingua"
+    # analyzer.c
+    "Libraries": "Librerie"
+    # analyzer.c
+    "MON - no headset": "MON - senza cuffie"
+    # analyzer.c
+    "MON off": "MON spento"
+    # analyzer.c
+    "MON on": "MON attivo"
+    # analyzer.c
+    "MON on - no headset": "MON attivo - senza cuffie"
+    # analyzer.c
+    "Monitor: a headset hears its own microphone": "Monitor: le cuffie sentono il proprio microfono"
+    # analyzer.c
+    "SLOW": "LENTO"
+    # analyzer.c
+    "Settings": "Impostazioni"
+    # analyzer.c
+    "TO LAUNCHER": "AL LAUNCHER"
+    # analyzer.c
+    "View": "Vista"
+    # analyzer.c
+    "built-in mics": "microfoni interni"
+    # analyzer.c
+    "headset jack": "presa cuffie"
+    # analyzer.c
+    "now": "ora"
+  plural:

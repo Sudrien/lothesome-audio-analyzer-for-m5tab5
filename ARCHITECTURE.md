@@ -1434,3 +1434,56 @@ u-lothesome-0001), the ELF run in a box, its copy beside the .bin
 (u-lothesome-0009), and feckless-libs followed at `main` rather than a tag
 (u-lothesome-0011). Sources: a USB microphone may sit behind a hub
 (u-lothesome-0010). *Not checked:* a microphone behind a hub on a board.
+
+### u-lothesome-0013 -- the screen in seven languages, from glyphs of its own
+
+A **Language** section in the settings, after MON: seven buttons in two
+rows (four and three), each language in its own name, the one in use lit
+-- English, Simplified Chinese, Japanese, Spanish, Portuguese, French and
+Italian, Defeatist's set and order. A tap switches at once; the choice is
+kept in NVS (`lothesome`, `lang`) and read before anything is drawn. It
+is the only setting kept: the view, the weighting and MON stay the
+session's.
+
+- **The machinery** is Defeatist's, as Errant Moving Map and Jinxed Writer
+  have it: `main/i18n.h` (`_()`, `N_()`, `same()`), `main/i18n.c`,
+  `tools/i18n.py` turning `i18n/*.yml` into `main/i18n_tab.c`, the text
+  raw-deflated and inflated into PSRAM at start by `main/inflate.c`
+  (Errant's; a box cannot reach the ROM's tinfl). 20 strings, all
+  translated. Kept English, by `same()` or unmarked: the title, units and
+  the meter line (dBFS, LAeq ..., fps), CLIP, MON as a tag, 1/3 OCT, USB.
+- **Glyphs of its own.** land_text() drew from `ark12_glyph()`, an inline
+  function reading the launcher's ark12 tables through the ABI with the
+  ELF's own build of `ark12.h`'s sizes. Under a launcher built with
+  `CONFIG_FECKLESS_GFX_FONT_FILES` (Avoidant since u-avoidant-0017) those
+  tables are ark12_min's 20 runs where this ELF searches 3350 -- reads
+  past their end -- and there is no CJK either way. Now
+  `main/glyphs_tab.c` holds every glyph the analyzer draws -- printable
+  ASCII and the translations' characters, 210 -- cut from feckless-libs'
+  Fusion Pixel files (whose Latin is Ark Pixel's) by `tools/gen_glyphs.py`,
+  and land_text() reads UTF-8 and draws from that alone (`main/glyphs.h`).
+  Nothing of the launcher's fonts is read; `ark12.h` is only ARK12_H.
+- **menu.h**: the section's place (`SET_LANG_Y`, `SET_LANG_H`,
+  `set_lang_btn_x/y()`), `SET_HIT_LANG + i`, the libraries after it;
+  `test/menutest.c` checks every button, the gap between the rows, and the
+  new content height.
+- **NVS in a box**: the ELF requires the ABI's nvs section
+  (`feckless_abi_nvs`, `feckless_abi_require_nvs()`), and standalone.c
+  brings NVS up and names `lothesome` for the box, as Avoidant names it
+  from the file's name.
+- `test/Makefile` runs `tools/i18n.py check` and `test/i18ntest.c` (Jinxed
+  Writer's, over this table); `test/render` links the glyphs and the
+  table, and takes `RENDER_LANG=0..6`.
+
+**A manifest change** (`feckless_abi_nvs` added): the next build
+re-resolves `dependencies.lock`; read its diff before committing it. The
+glyphs need feckless-libs v0.13.5 or later to be regenerated
+(`tools/gen_glyphs.py`, the Fusion files); the committed table needs
+nothing.
+
+*Checked:* `make -C test` (spectrum, menu, i18n and the YAML), the
+renderer in English, Japanese and French with every label inside its
+button, and analyzer.c, i18n.c, i18n_tab.c, inflate.c and glyphs_tab.c
+compiled for the ELF with ESP-IDF 6.1.1 (esp-dsp's header stubbed).
+*Not checked:* standalone.c's build, a board, the language kept across a
+power-off.
