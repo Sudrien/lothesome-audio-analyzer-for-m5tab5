@@ -109,25 +109,34 @@ void NavBar::create_icon_buttons() {
 }
 
 /* A word over each of keys 4 to 8, in the screen's language; no key
- * names. The three views, as the Tab5's BARS, 1/3 OCT and FALL buttons,
- * the one shown lit; FAST/SLOW, which says what it is now, as the Tab5's
- * button does; and day or night, which says what it switches to. ESC
- * held 3 s exits, with no word of its own. */
+ * names. The same five on every page, the page's own lit:
+ *
+ *   4  the view: BARS, 1/3 OCT, FALL -- the word says which is shown,
+ *      a press shows the next (from another page, the analyzer again)
+ *   5  Fast or Slow, the 1/3 octaves' weighting -- says which it is
+ *   6  day or night -- says which it switches to
+ *   7  LAeq: the meter's readings large, and what is being listened to
+ *   8  the settings
+ *
+ * 7 and 8 from their own page go back to the analyzer, as ESC does.
+ * ESC held 3 s exits, with no word of its own. */
 void NavBar::update_icon_buttons() {
+    const auto page = view_model_.current_page();
     const auto view = view_model_.view();
+    const char* view_word = view == model::View::Oct ? _("1/3 oct") : view == model::View::Fall ? _("fall") : _("bars");
     const std::array<IconSpec, 5> keys = {{
-        {_("bars"), show_bars_cb},
-        {_("1/3 oct"), show_oct_cb},
-        {_("fall"), show_fall_cb},
+        {view_word, view_cb},
         {view_model_.slow() ? _("slow") : _("fast"), toggle_slow_cb},
         {view_model_.is_dark_mode() ? _("day") : _("night"), toggle_theme_cb},
+        {same("LAeq"), meter_cb},
+        {_("settings"), settings_cb},
     }};
-    const std::array<bool, 5> lit = {view == model::View::Bars, view == model::View::Oct,
-                                     view == model::View::Fall, false, false};
+    const std::array<bool, 5> lit = {page == model::AppPage::Analyzer, false, false,
+                                     page == model::AppPage::Meter, page == model::AppPage::Settings};
 
     platform::set_nav_shortcut_mode(false);
 
-    static const lv_event_cb_t kAll[] = {show_bars_cb, show_oct_cb, show_fall_cb, toggle_slow_cb, toggle_theme_cb};
+    static const lv_event_cb_t kAll[] = {view_cb, toggle_slow_cb, toggle_theme_cb, meter_cb, settings_cb};
     for (size_t i = 0; i < icon_buttons_.size(); ++i) {
         auto& button = icon_buttons_[i];
         if (!button || !button->root()) {
@@ -150,16 +159,16 @@ viewmodel::BaseViewModel* vm_of(lv_event_t* event) {
 }
 } // namespace
 
-void NavBar::show_bars_cb(lv_event_t* event) {
-    if (auto* vm = vm_of(event)) vm->set_view(model::View::Bars);
-}
-
-void NavBar::show_oct_cb(lv_event_t* event) {
-    if (auto* vm = vm_of(event)) vm->set_view(model::View::Oct);
-}
-
-void NavBar::show_fall_cb(lv_event_t* event) {
-    if (auto* vm = vm_of(event)) vm->set_view(model::View::Fall);
+void NavBar::view_cb(lv_event_t* event) {
+    auto* vm = vm_of(event);
+    if (!vm) {
+        return;
+    }
+    if (vm->current_page() != model::AppPage::Analyzer) {
+        vm->show_page(model::AppPage::Analyzer);
+    } else {
+        vm->cycle_view();
+    }
 }
 
 void NavBar::toggle_slow_cb(lv_event_t* event) {
@@ -168,6 +177,14 @@ void NavBar::toggle_slow_cb(lv_event_t* event) {
 
 void NavBar::toggle_theme_cb(lv_event_t* event) {
     if (auto* vm = vm_of(event)) vm->toggle_dark_mode();
+}
+
+void NavBar::meter_cb(lv_event_t* event) {
+    if (auto* vm = vm_of(event)) vm->toggle_page(model::AppPage::Meter);
+}
+
+void NavBar::settings_cb(lv_event_t* event) {
+    if (auto* vm = vm_of(event)) vm->toggle_page(model::AppPage::Settings);
 }
 
 void NavBar::update_icons_cb(lv_observer_t* observer, lv_subject_t* subject) {

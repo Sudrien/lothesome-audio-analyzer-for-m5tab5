@@ -24,11 +24,25 @@ struct HelpRow {
 };
 
 /* Five rows at most: rows_ holds that many. PrtSc is in the footer. */
-constexpr std::array<HelpRow, 4> kAnalyzerRows = {{
+constexpr std::array<HelpRow, 5> kAnalyzerRows = {{
     {N_("HOLD ESC 3 s"), N_("Exit")},
-    {"4 / 5 / 6", N_("Bars / 1/3 octave / waterfall")},
-    {"7 / 8", N_("Fast or slow / day or night")},
+    {"4", N_("Bars, 1/3 octave, waterfall")},
+    {"5 / 6", N_("Fast or slow / day or night")},
+    {"7 / 8", N_("LAeq and details / settings")},
     {N_("ENTER 3 s"), N_("Reset the meter")},
+}};
+
+constexpr std::array<HelpRow, 4> kMeterRows = {{
+    {N_("ESC / 7"), N_("Back to the analyzer")},
+    {N_("F / X"), N_("Scroll")},
+    {N_("ENTER 3 s"), N_("Reset the meter")},
+    {"4 / 8", N_("Analyzer / settings")},
+}};
+
+constexpr std::array<HelpRow, 3> kSettingsRows = {{
+    {N_("ESC / 8"), N_("Back to the analyzer")},
+    {N_("F / X"), N_("Choose")},
+    {"ENTER", N_("Change")},
 }};
 
 struct HelpPage {
@@ -158,8 +172,15 @@ bool HelpPopup::visible() const {
 }
 
 void HelpPopup::update_rows(model::AppPage page) {
-    LV_UNUSED(page);
-    const HelpPage p{N_("ANALYZER"), kAnalyzerRows.data(), kAnalyzerRows.size()};
+    HelpPage p{N_("ANALYZER"), kAnalyzerRows.data(), kAnalyzerRows.size()};
+    if (page == model::AppPage::Meter) {
+        p = {same("LAeq"), kMeterRows.data(), kMeterRows.size()};
+    } else if (page == model::AppPage::Settings) {
+        p = {N_("SETTINGS"), kSettingsRows.data(), kSettingsRows.size()};
+    }
+    /* Each time, in the language chosen since it was built. */
+    lv_label_set_text(title_, _("Keyboard help"));
+    lv_label_set_text(footer_, _("HELP / ESC  Close   PRSC  Screenshot"));
     lv_label_set_text(page_badge_, _(p.badge));
     for (std::size_t i = 0; i < rows_.size(); ++i) {
         if (i >= p.count) {

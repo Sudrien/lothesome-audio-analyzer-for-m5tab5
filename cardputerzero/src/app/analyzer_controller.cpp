@@ -11,6 +11,8 @@
 
 #include <cstdio>
 
+#include "spectrum.h"
+
 namespace app {
 namespace {
 
@@ -150,10 +152,37 @@ void AnalyzerController::refresh_lines() {
     level(laeq, sizeof(laeq), m.laeq);
     level(lafmax, sizeof(lafmax), m.lafmax);
     level(lcpeak, sizeof(lcpeak), m.lcpeak);
+    char elapsed[24];
+    std::snprintf(elapsed, sizeof(elapsed), "%u:%02u:%02u", t / 3600, t / 60 % 60, t % 60);
     char buf[96];
-    std::snprintf(buf, sizeof(buf), "LAeq %s  LAFmax %s  LCpeak %s  %u:%02u:%02u", laeq, lafmax, lcpeak,
-                  t / 3600, t / 60 % 60, t % 60);
+    std::snprintf(buf, sizeof(buf), "LAeq %s  LAFmax %s  LCpeak %s  %s", laeq, lafmax, lcpeak, elapsed);
     view_model_.set_meter(buf, m.clip);
+
+    /* The meter page (7): LAeq large, the rest under it, then a line each
+     * of what is being listened to and how it is measured. */
+    if (view_model_.current_page() != model::AppPage::Meter) {
+        return;
+    }
+    const std::string big = std::string(laeq) + " dB";
+    std::snprintf(buf, sizeof(buf), "LAFmax %s   LCpeak %s   %s", lafmax, lcpeak, elapsed);
+    std::string details = text;
+    if (info.rate) {
+        const float rate = static_cast<float>(info.rate);
+        details += tr::format("\n%.1f kHz, %u ch \u2192 mono", rate / 1000.0f, info.channels);
+        /* spectrum.h's stages: the slowest's bins at the bottom, stage 0's
+         * at the top -- 2.9 and 46.9 Hz at 48 kHz. */
+        details += "\n" + tr::format(_("FFT bins %.1f Hz (bass) to %.1f Hz (top)"),
+                                     spectrum_stage_hz_per_bin(rate, SPECTRUM_STAGES - 1),
+                                     spectrum_stage_hz_per_bin(rate, 0));
+    }
+    const char* sw = usb_switch_ == platform::UsbSwitch::Host      ? "Host"
+                     : usb_switch_ == platform::UsbSwitch::NotHost ? "Slave"
+                     : options_.check_usb_switch                    ? _("unknown")
+                                                                    : _("not looked at");
+    details += "\n" + tr::format("%s: %s", _("USB switch"), sw);
+    details += "\n";
+    details += _("dB re a full-scale sine, not dB SPL.");
+    view_model_.set_meter_page(big.c_str(), buf, details.c_str());
 }
 
 void AnalyzerController::timer_cb(lv_timer_t* timer) {

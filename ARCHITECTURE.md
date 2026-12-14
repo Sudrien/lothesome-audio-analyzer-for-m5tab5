@@ -1265,6 +1265,45 @@ null plugin, as the default and as a device described as USB (taken over
 the default and named), which delivers silence with no clock. The
 workflow has not run on GitHub.
 
+### 0055 -- the CardputerZero's keys: the view, fast, theme, LAeq, settings
+
+The five nav keys, the same on every page, the page's own lit:
+
+- **4** goes round BARS, 1/3 OCT and FALL, and its word is the view
+  shown. It was three keys, one a view (0054); one key does it as the
+  Tab5's three buttons did, and frees two. From another page it is the
+  way back to the analyzer.
+- **5** Fast or Slow, **6** day or night, as in 0054.
+- **7, LAeq**: a page of the meter's readings -- LAeq at 26 px, LAFmax,
+  LCpeak and the time under it -- and of what is being listened to: the
+  source line, its rate and channels, the FFT's bins at the bottom and
+  the top (`spectrum_stage_hz_per_bin()` of the slowest stage and of
+  stage 0: 2.9 and 46.9 Hz at 48 kHz), the Host/Slave switch as last
+  read, and that the levels are re a full-scale sine. F and X scroll it;
+  Enter held still resets. The graph stops while it is up, as the Tab5's
+  does under its settings; the meter, on the capture thread, does not.
+- **8, settings**: Errant's settings page with the analyzer's rows --
+  the view, the 1/3-octave weighting, the theme, the language, and a
+  meter reset for whoever has not found Enter held. F and X choose,
+  Enter changes. The language is the Tab5's settings row: LANG's
+  ("system"), or one of the seven, written to the config as
+  `language=` and applied at once -- the screen manager builds the page
+  again, and the help popup takes its words when shown, not when built.
+
+7 and 8 on their own page, or ESC on either, go back to the analyzer;
+ESC held 3 s exits from the analyzer only. The title bar shows up and
+down carets where F and X do something. Each page has its own help.
+
+25 new strings in the six other languages; the Tab5's translations for
+Language and View, Errant's for Change, Choose, Scroll, SETTINGS and
+settings. The rest are mine, as 0054's were.
+
+*Checked:* ctest; the simulator on every page, key and HELP, a language
+chosen in the settings (English to 简体中文, the page redrawn in it), and
+French; `tools/screenshots.sh` makes all seventeen pictures. The
+cp0-cross package passes the template's validator. *Not checked:* a
+CardputerZero.
+
 ## The `umode` branch
 
 The analyzer built for a box. It runs in RISC-V user mode, in one block

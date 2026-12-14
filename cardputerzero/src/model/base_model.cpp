@@ -21,6 +21,7 @@ void BaseModel::set_current_page(AppPage page) { current_page_ = page; }
 
 View BaseModel::view() const { return view_; }
 void BaseModel::set_view(View view) { view_ = view; }
+void BaseModel::cycle_view() { view_ = static_cast<View>((static_cast<int>(view_) + 1) % 3); }
 
 bool BaseModel::slow() const { return slow_; }
 void BaseModel::set_slow(bool slow) { slow_ = slow; }

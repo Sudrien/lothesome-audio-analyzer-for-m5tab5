@@ -7,16 +7,40 @@
 
 pt:
   singular:
-    # view/widgets/navbar.cpp
+    # app/settings_page.cpp, view/widgets/navbar.cpp
     "1/3 oct": "1/3 oit"
+    # app/settings_page.cpp
+    "4 on the analyzer as well.": "Também 4 no analisador."
+    # app/settings_page.cpp
+    "6 as well.": "Também 6."
     # view/widgets/help_popup.cpp
     "ANALYZER": "ANALISADOR"
     # view/widgets/help_popup.cpp
-    "Bars / 1/3 octave / waterfall": "Barras / 1/3 oitava / cascata"
+    "Analyzer / settings": "Analisador / ajustes"
+    # view/widgets/help_popup.cpp
+    "Back to the analyzer": "Voltar ao analisador"
+    # view/widgets/help_popup.cpp
+    "Bars, 1/3 octave, waterfall": "Barras, 1/3 oitava, cascata"
+    # view/widgets/help_popup.cpp
+    "Change": "Mudar"
+    # view/widgets/help_popup.cpp
+    "Choose": "Escolher"
     # view/widgets/help_popup.cpp
     "ENTER 3 s": "ENTER 3 s"
     # view/widgets/help_popup.cpp
+    "ESC / 7": "ESC / 7"
+    # view/widgets/help_popup.cpp
+    "ESC / 8": "ESC / 8"
+    # app/settings_page.cpp
+    "Enter held 3 s on the analyzer as well.": "Também Enter 3 s no analisador."
+    # view/widgets/help_popup.cpp
     "Exit": "Sair"
+    # view/widgets/help_popup.cpp
+    "F / X": "F / X"
+    # app/analyzer_controller.cpp
+    "FFT bins %.1f Hz (bass) to %.1f Hz (top)": "Bins FFT de %.1f Hz (graves) a %.1f Hz (agudos)"
+    # app/settings_page.cpp
+    "Fast 125 ms, slow 1 s. 5 as well.": "Rápido 125 ms, lento 1 s. Também 5."
     # view/widgets/help_popup.cpp
     "Fast or slow / day or night": "Rápido ou lento / dia ou noite"
     # view/widgets/help_popup.cpp
@@ -29,34 +53,60 @@ pt:
     "Hold %s to reset the meter": "Segure %s para zerar a medição"
     # view/widgets/help_popup.cpp
     "Keyboard help": "Ajuda do teclado"
-    # app/app.cpp
-    "Meter reset": "Medição zerada"
     # view/widgets/help_popup.cpp
+    "LAeq and details / settings": "LAeq e detalhes / ajustes"
+    # app/settings_page.cpp
+    "Language": "Idioma"
+    # app/app.cpp, app/settings_page.cpp
+    "Meter reset": "Medição zerada"
+    # app/settings_page.cpp, view/widgets/help_popup.cpp
     "Reset the meter": "Zerar a medição"
+    # view/widgets/help_popup.cpp
+    "SETTINGS": "AJUSTES"
     # app/app.cpp
     "Saved to %s": "Salvo em %s"
     # app/app.cpp
     "Screenshot failed: %s": "Falha na captura: %s"
+    # view/widgets/help_popup.cpp
+    "Scroll": "Rolar"
+    # app/settings_page.cpp
+    "System: the language LANG names.": "Sistema: o idioma de LANG."
+    # app/settings_page.cpp
+    "Theme": "Tema"
     # app/analyzer_controller.cpp
     "USB off: switch to Host": "USB desligado: chave em Host"
-    # view/widgets/navbar.cpp
+    # app/analyzer_controller.cpp
+    "USB switch": "Chave USB"
+    # app/settings_page.cpp
+    "View": "Vista"
+    # app/settings_page.cpp, view/widgets/navbar.cpp
     "bars": "barras"
     # app/analyzer_controller.cpp
     "built-in mic or headset": "mic ou headset"
-    # view/widgets/navbar.cpp
+    # app/analyzer_controller.cpp
+    "dB re a full-scale sine, not dB SPL.": "dB relativos a um seno de fundo de escala, não dB SPL."
+    # app/settings_page.cpp, view/widgets/navbar.cpp
     "day": "dia"
-    # view/widgets/navbar.cpp
+    # app/settings_page.cpp, view/widgets/navbar.cpp
     "fall": "cascata"
-    # view/widgets/navbar.cpp
+    # app/settings_page.cpp, view/widgets/navbar.cpp
     "fast": "rápido"
-    # view/widgets/navbar.cpp
+    # app/settings_page.cpp, view/widgets/navbar.cpp
     "night": "noite"
     # app/analyzer_controller.cpp
     "no microphone": "sem microfone"
     # app/analyzer_controller.cpp
     "no sound from %s": "sem som de %s"
+    # app/analyzer_controller.cpp
+    "not looked at": "não verificado"
     # view/widgets/navbar.cpp
+    "settings": "ajustes"
+    # app/settings_page.cpp, view/widgets/navbar.cpp
     "slow": "lento"
+    # app/settings_page.cpp
+    "system (%s)": "sistema (%s)"
     # app/analyzer_controller.cpp
     "test signal: %s": "sinal de teste: %s"
+    # app/analyzer_controller.cpp
+    "unknown": "desconhecido"
   plural:

@@ -7,16 +7,40 @@
 
 ja:
   singular:
-    # view/widgets/navbar.cpp
+    # app/settings_page.cpp, view/widgets/navbar.cpp
     "1/3 oct": "1/3 oct"
+    # app/settings_page.cpp
+    "4 on the analyzer as well.": "分析画面の 4 でも。"
+    # app/settings_page.cpp
+    "6 as well.": "6 でも。"
     # view/widgets/help_popup.cpp
     "ANALYZER": "アナライザー"
     # view/widgets/help_popup.cpp
-    "Bars / 1/3 octave / waterfall": "バー / 1/3 オクターブ / 滝表示"
+    "Analyzer / settings": "分析画面 / 設定"
+    # view/widgets/help_popup.cpp
+    "Back to the analyzer": "分析画面へ戻る"
+    # view/widgets/help_popup.cpp
+    "Bars, 1/3 octave, waterfall": "バー、1/3 オクターブ、滝表示"
+    # view/widgets/help_popup.cpp
+    "Change": "変更"
+    # view/widgets/help_popup.cpp
+    "Choose": "選択"
     # view/widgets/help_popup.cpp
     "ENTER 3 s": "ENTER 3 秒"
     # view/widgets/help_popup.cpp
+    "ESC / 7": "ESC / 7"
+    # view/widgets/help_popup.cpp
+    "ESC / 8": "ESC / 8"
+    # app/settings_page.cpp
+    "Enter held 3 s on the analyzer as well.": "分析画面で Enter 3 秒長押しでも。"
+    # view/widgets/help_popup.cpp
     "Exit": "終了"
+    # view/widgets/help_popup.cpp
+    "F / X": "F / X"
+    # app/analyzer_controller.cpp
+    "FFT bins %.1f Hz (bass) to %.1f Hz (top)": "FFT 分解能 %.1f Hz（低域）〜 %.1f Hz（高域）"
+    # app/settings_page.cpp
+    "Fast 125 ms, slow 1 s. 5 as well.": "速い 125 ms、遅い 1 s。5 でも。"
     # view/widgets/help_popup.cpp
     "Fast or slow / day or night": "速い・遅い / 昼・夜"
     # view/widgets/help_popup.cpp
@@ -29,34 +53,60 @@ ja:
     "Hold %s to reset the meter": "%s 長押しで測定をリセット"
     # view/widgets/help_popup.cpp
     "Keyboard help": "キーボードヘルプ"
-    # app/app.cpp
-    "Meter reset": "測定をリセットしました"
     # view/widgets/help_popup.cpp
+    "LAeq and details / settings": "LAeq と詳細 / 設定"
+    # app/settings_page.cpp
+    "Language": "言語"
+    # app/app.cpp, app/settings_page.cpp
+    "Meter reset": "測定をリセットしました"
+    # app/settings_page.cpp, view/widgets/help_popup.cpp
     "Reset the meter": "測定をリセット"
+    # view/widgets/help_popup.cpp
+    "SETTINGS": "設定"
     # app/app.cpp
     "Saved to %s": "%s に保存しました"
     # app/app.cpp
     "Screenshot failed: %s": "スクリーンショット失敗：%s"
+    # view/widgets/help_popup.cpp
+    "Scroll": "スクロール"
+    # app/settings_page.cpp
+    "System: the language LANG names.": "システム：LANG の言語。"
+    # app/settings_page.cpp
+    "Theme": "テーマ"
     # app/analyzer_controller.cpp
     "USB off: switch to Host": "USB オフ：スイッチを Host に"
-    # view/widgets/navbar.cpp
+    # app/analyzer_controller.cpp
+    "USB switch": "USB スイッチ"
+    # app/settings_page.cpp
+    "View": "表示"
+    # app/settings_page.cpp, view/widgets/navbar.cpp
     "bars": "バー"
     # app/analyzer_controller.cpp
     "built-in mic or headset": "内蔵マイクかヘッドセット"
-    # view/widgets/navbar.cpp
+    # app/analyzer_controller.cpp
+    "dB re a full-scale sine, not dB SPL.": "dB はフルスケール正弦波基準、dB SPL ではない。"
+    # app/settings_page.cpp, view/widgets/navbar.cpp
     "day": "昼"
-    # view/widgets/navbar.cpp
+    # app/settings_page.cpp, view/widgets/navbar.cpp
     "fall": "滝"
-    # view/widgets/navbar.cpp
+    # app/settings_page.cpp, view/widgets/navbar.cpp
     "fast": "速い"
-    # view/widgets/navbar.cpp
+    # app/settings_page.cpp, view/widgets/navbar.cpp
     "night": "夜"
     # app/analyzer_controller.cpp
     "no microphone": "マイクなし"
     # app/analyzer_controller.cpp
     "no sound from %s": "%s から音が来ない"
+    # app/analyzer_controller.cpp
+    "not looked at": "未確認"
     # view/widgets/navbar.cpp
+    "settings": "設定"
+    # app/settings_page.cpp, view/widgets/navbar.cpp
     "slow": "遅い"
+    # app/settings_page.cpp
+    "system (%s)": "システム（%s）"
     # app/analyzer_controller.cpp
     "test signal: %s": "テスト信号：%s"
+    # app/analyzer_controller.cpp
+    "unknown": "不明"
   plural:

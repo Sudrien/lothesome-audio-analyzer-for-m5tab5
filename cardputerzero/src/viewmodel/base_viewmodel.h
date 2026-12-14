@@ -20,6 +20,17 @@ enum class SourceState {
     None = 2,       /* no source at all */
 };
 
+/* The settings page's keys, as intents for app/settings_page (Errant's). */
+enum class SettingsKey {
+    None = 0,
+    Up = 1,
+    Down = 2,
+    Change = 3,
+};
+
+/* The language: LANG's, or one chosen on the settings page. */
+constexpr int kLanguageAuto = -1;
+
 class BaseViewModel {
 public:
     BaseViewModel();
@@ -37,6 +48,20 @@ public:
     lv_subject_t* source_state_subject();   /* SourceState */
     lv_subject_t* meter_subject();          /* LAeq, LAFmax, LCpeak */
     lv_subject_t* clip_subject();
+    /* The meter page: LAeq large, the other readings, and what the
+     * analyzer is listening to, a line each. */
+    lv_subject_t* big_subject();
+    lv_subject_t* readings_subject();
+    lv_subject_t* details_subject();
+    lv_subject_t* scroll_subject();         /* +1 down, -1 up, set per key press */
+    /* The settings page (app/settings_page.cpp fills them). */
+    lv_subject_t* st_rows_subject();        /* every row, '\n' between */
+    lv_subject_t* st_selected_subject();    /* the lit row */
+    lv_subject_t* st_status_subject();      /* the line under them */
+    lv_subject_t* st_key_subject();         /* SettingsKey, set per press, then None */
+    /* kLanguageAuto or an i18n_lang_t; bumped also when only LANG's
+     * language is applied, so the screen is drawn again in it. */
+    lv_subject_t* language_subject();
     lv_subject_t* quit_requested_subject();
 
     bool is_dark_mode() const;
@@ -44,9 +69,13 @@ public:
     void toggle_dark_mode();
 
     model::AppPage current_page() const;
+    void show_page(model::AppPage page);
+    /* 7 and 8: that page, or from it back to the analyzer. */
+    void toggle_page(model::AppPage page);
 
     model::View view() const;
     void set_view(model::View view);
+    void cycle_view();
 
     bool slow() const;
     void set_slow(bool slow);
@@ -55,6 +84,13 @@ public:
     /* From the analyzer controller. */
     void set_source(const char* text, SourceState state);
     void set_meter(const char* text, bool clip);
+    void set_meter_page(const char* big, const char* readings, const char* details);
+    void scroll(int direction);
+    void settings_key(SettingsKey key);
+    void set_settings(const char* rows, int selected, const char* status);
+
+    int language() const;
+    void set_language(int language);
 
     /* Enter held: the meter's readings from nothing. The controller
      * watches for it, as the Tab5's capture task does s_meter_reset_req. */
@@ -76,6 +112,16 @@ private:
     reactive::IntSubject source_state_subject_;
     reactive::StringSubject<128> meter_subject_;
     reactive::BoolSubject clip_subject_;
+    reactive::StringSubject<32> big_subject_;
+    reactive::StringSubject<96> readings_subject_;
+    reactive::StringSubject<512> details_subject_;
+    reactive::IntSubject scroll_subject_;
+    reactive::StringSubject<512> st_rows_subject_;
+    reactive::IntSubject st_selected_subject_;
+    reactive::StringSubject<256> st_status_subject_;
+    reactive::IntSubject st_key_subject_;
+    reactive::IntSubject language_subject_;
+    int language_ = kLanguageAuto;
     reactive::IntSubject reset_subject_;
     reactive::BoolSubject quit_requested_subject_;
 };

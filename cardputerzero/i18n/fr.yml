@@ -7,16 +7,40 @@
 
 fr:
   singular:
-    # view/widgets/navbar.cpp
+    # app/settings_page.cpp, view/widgets/navbar.cpp
     "1/3 oct": "1/3 oct"
+    # app/settings_page.cpp
+    "4 on the analyzer as well.": "Aussi 4 sur l'analyseur."
+    # app/settings_page.cpp
+    "6 as well.": "Aussi 6."
     # view/widgets/help_popup.cpp
     "ANALYZER": "ANALYSEUR"
     # view/widgets/help_popup.cpp
-    "Bars / 1/3 octave / waterfall": "Barres / 1/3 d'octave / cascade"
+    "Analyzer / settings": "Analyseur / réglages"
+    # view/widgets/help_popup.cpp
+    "Back to the analyzer": "Retour à l'analyseur"
+    # view/widgets/help_popup.cpp
+    "Bars, 1/3 octave, waterfall": "Barres, 1/3 d'octave, cascade"
+    # view/widgets/help_popup.cpp
+    "Change": "Changer"
+    # view/widgets/help_popup.cpp
+    "Choose": "Choisir"
     # view/widgets/help_popup.cpp
     "ENTER 3 s": "ENTER 3 s"
     # view/widgets/help_popup.cpp
+    "ESC / 7": "ESC / 7"
+    # view/widgets/help_popup.cpp
+    "ESC / 8": "ESC / 8"
+    # app/settings_page.cpp
+    "Enter held 3 s on the analyzer as well.": "Aussi Enter 3 s sur l'analyseur."
+    # view/widgets/help_popup.cpp
     "Exit": "Quitter"
+    # view/widgets/help_popup.cpp
+    "F / X": "F / X"
+    # app/analyzer_controller.cpp
+    "FFT bins %.1f Hz (bass) to %.1f Hz (top)": "Raies FFT de %.1f Hz (graves) à %.1f Hz (aigus)"
+    # app/settings_page.cpp
+    "Fast 125 ms, slow 1 s. 5 as well.": "Rapide 125 ms, lent 1 s. Aussi 5."
     # view/widgets/help_popup.cpp
     "Fast or slow / day or night": "Rapide ou lent / jour ou nuit"
     # view/widgets/help_popup.cpp
@@ -29,34 +53,60 @@ fr:
     "Hold %s to reset the meter": "Maintenez %s pour remettre la mesure à zéro"
     # view/widgets/help_popup.cpp
     "Keyboard help": "Aide du clavier"
-    # app/app.cpp
-    "Meter reset": "Mesure remise à zéro"
     # view/widgets/help_popup.cpp
+    "LAeq and details / settings": "LAeq et détails / réglages"
+    # app/settings_page.cpp
+    "Language": "Langue"
+    # app/app.cpp, app/settings_page.cpp
+    "Meter reset": "Mesure remise à zéro"
+    # app/settings_page.cpp, view/widgets/help_popup.cpp
     "Reset the meter": "Remettre la mesure à zéro"
+    # view/widgets/help_popup.cpp
+    "SETTINGS": "RÉGLAGES"
     # app/app.cpp
     "Saved to %s": "Enregistré dans %s"
     # app/app.cpp
     "Screenshot failed: %s": "Échec de la capture : %s"
+    # view/widgets/help_popup.cpp
+    "Scroll": "Défiler"
+    # app/settings_page.cpp
+    "System: the language LANG names.": "Système : la langue de LANG."
+    # app/settings_page.cpp
+    "Theme": "Thème"
     # app/analyzer_controller.cpp
     "USB off: switch to Host": "USB coupé : passer sur Host"
-    # view/widgets/navbar.cpp
+    # app/analyzer_controller.cpp
+    "USB switch": "Interrupteur USB"
+    # app/settings_page.cpp
+    "View": "Affichage"
+    # app/settings_page.cpp, view/widgets/navbar.cpp
     "bars": "barres"
     # app/analyzer_controller.cpp
     "built-in mic or headset": "micro ou casque"
-    # view/widgets/navbar.cpp
+    # app/analyzer_controller.cpp
+    "dB re a full-scale sine, not dB SPL.": "dB par rapport à un sinus pleine échelle, pas dB SPL."
+    # app/settings_page.cpp, view/widgets/navbar.cpp
     "day": "jour"
-    # view/widgets/navbar.cpp
+    # app/settings_page.cpp, view/widgets/navbar.cpp
     "fall": "cascade"
-    # view/widgets/navbar.cpp
+    # app/settings_page.cpp, view/widgets/navbar.cpp
     "fast": "rapide"
-    # view/widgets/navbar.cpp
+    # app/settings_page.cpp, view/widgets/navbar.cpp
     "night": "nuit"
     # app/analyzer_controller.cpp
     "no microphone": "pas de micro"
     # app/analyzer_controller.cpp
     "no sound from %s": "aucun son de %s"
+    # app/analyzer_controller.cpp
+    "not looked at": "non vérifié"
     # view/widgets/navbar.cpp
+    "settings": "réglages"
+    # app/settings_page.cpp, view/widgets/navbar.cpp
     "slow": "lent"
+    # app/settings_page.cpp
+    "system (%s)": "système (%s)"
     # app/analyzer_controller.cpp
     "test signal: %s": "signal de test : %s"
+    # app/analyzer_controller.cpp
+    "unknown": "inconnu"
   plural:

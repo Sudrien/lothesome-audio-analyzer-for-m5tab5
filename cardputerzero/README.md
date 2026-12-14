@@ -38,10 +38,14 @@ end and the Host/Slave check want a board.
   newest at the top.
 - **The meter** -- LAeq, LAFmax and LCpeak since the last reset, and the
   time since it; CLIP when the input reaches full scale.
-- Day and night themes, and the view and Fast/Slow, kept across restarts.
+- **The meter page** (7) -- LAeq large, LAFmax, LCpeak and the time
+  under it, then what is being listened to: the source, its rate and
+  channels, the FFT's resolution, the Host/Slave switch.
+- **Settings** (8) -- the view, Fast/Slow, the theme, the language, and
+  a meter reset. Everything there is kept across restarts.
 - The Tab5's seven languages -- English, 简体中文, 日本語, Español,
-  Português, Français, Italiano -- chosen by `LANG` as the app was
-  started.
+  Português, Français, Italiano -- `LANG`'s as the app was started, or
+  one chosen in the settings, as the Tab5 chooses it.
 
 Levels are dB relative to a full-scale sine, not dB SPL, as on the Tab5.
 
@@ -70,17 +74,18 @@ seconds.
 ## Keys
 
 Along the bottom, each key's word sits over it, in the screen's
-language; the view being shown is lit.
+language, the same five on every page; the page's own key is lit.
 
 | Key | |
 | --- | --- |
-| 4 | BARS |
-| 5 | 1/3 OCT |
-| 6 | FALL |
-| 7 | Fast or Slow (the 1/3 octaves' time weighting; the word says which it is) |
-| 8 | Day or night (the word says which it switches to) |
-| Hold Enter 3 s | Reset the meter. A press alone does not, so a stray key can't wipe a measurement |
-| Hold ESC 3 s | Exit |
+| 4 | The view: BARS, 1/3 OCT, FALL. The word says which is shown; a press shows the next. From another page, back to the analyzer |
+| 5 | Fast or Slow, the 1/3 octaves' time weighting. The word says which it is |
+| 6 | Day or night. The word says which it switches to |
+| 7 | LAeq: the meter page, and from it back |
+| 8 | Settings, and from them back |
+| Hold Enter 3 s | Reset the meter, on the analyzer and the meter page. A press alone does not, so a stray key can't wipe a measurement |
+| Hold ESC 3 s | Exit, from the analyzer. From another page ESC goes back to it |
+| F X, Fn + arrows | Scroll the meter page; choose a setting, Enter changes it |
 | HELP | The keys, on screen |
 | PrtSc | Screenshot to `~/Pictures/Screenshots` |
 
@@ -93,6 +98,8 @@ here (the same file); the app writes what the keys change to
 ```ini
 [application]
 dark_mode=yes
+# auto (LANG's), or en, zh-CN, ja, es, pt, fr, it
+language=auto
 
 [analyzer]
 # bars, oct or fall: the view at start
@@ -113,11 +120,13 @@ In the simulator:
 - `LOTHESOME_CONFIG=<file>` reads and writes that config instead of the
   repository's.
 - `LOTHESOME_KEYS` types keys, one every 400 ms from a second after start
-  (`\n` Enter, `\N` Enter held, `\e` ESC, `\h` HELP, `\w` a pause).
+  (`\n` Enter, `\N` Enter held, `\e` ESC, `\h` HELP, `\u` `\d` up and
+  down, `\w` a pause).
 - `LOTHESOME_SCREENSHOT_AFTER_MS=<ms>` takes a screenshot that long after
   start and quits.
 
-`LANG=ja_JP.UTF-8 ./lothesome_analyzer` shows a language. The simulator
+`LANG=ja_JP.UTF-8 ./lothesome_analyzer` shows a language, unless the
+config has chosen one. The simulator
 draws text in the device's font, Noto Sans CJK, where the desktop has it
 (`sudo apt install fonts-noto-cjk`).
 
@@ -147,10 +156,13 @@ simulator once per picture with a made-up signal and keys typed by
 | --- | --- |
 | <img src="./screenshot/lothesome-bars.png" alt="BARS on a chord" width="320" /><br>BARS on a chord | <img src="./screenshot/lothesome-oct.png" alt="1/3 OCT on pink noise, Slow" width="320" /><br>1/3 OCT on pink noise, Slow |
 | <img src="./screenshot/lothesome-fall.png" alt="FALL on a sweep" width="320" /><br>FALL on a sweep | <img src="./screenshot/lothesome-bars-light.png" alt="Day" width="320" /><br>Day |
-| <img src="./screenshot/lothesome-oct-light.png" alt="1/3 OCT by day" width="320" /><br>1/3 OCT by day | <img src="./screenshot/lothesome-oct-key.png" alt="5: 1/3 OCT" width="320" /><br>5: 1/3 OCT |
+| <img src="./screenshot/lothesome-oct-light.png" alt="1/3 OCT by day" width="320" /><br>1/3 OCT by day | <img src="./screenshot/lothesome-view-key.png" alt="4: the next view" width="320" /><br>4: the next view |
+| <img src="./screenshot/lothesome-meter.png" alt="7: the meter page" width="320" /><br>7: the meter page | <img src="./screenshot/lothesome-meter-light.png" alt="The meter page by day" width="320" /><br>The meter page by day |
+| <img src="./screenshot/lothesome-settings.png" alt="8: the settings" width="320" /><br>8: the settings | <img src="./screenshot/lothesome-settings-lang.png" alt="A language chosen there" width="320" /><br>A language chosen there |
 | <img src="./screenshot/lothesome-reset.png" alt="Enter held: the meter reset" width="320" /><br>Enter held: the meter reset | <img src="./screenshot/lothesome-usb-off.png" alt="The Host/Slave switch at Slave" width="320" /><br>The Host/Slave switch at Slave |
-| <img src="./screenshot/lothesome-help.png" alt="HELP" width="320" /><br>HELP | <img src="./screenshot/lothesome-ja.png" alt="Japanese" width="320" /><br>Japanese |
-| <img src="./screenshot/lothesome-fr.png" alt="HELP in French" width="320" /><br>HELP in French | |
+| <img src="./screenshot/lothesome-help.png" alt="HELP" width="320" /><br>HELP | <img src="./screenshot/lothesome-help-meter.png" alt="HELP on the meter page" width="320" /><br>HELP on the meter page |
+| <img src="./screenshot/lothesome-help-settings.png" alt="HELP in the settings" width="320" /><br>HELP in the settings | <img src="./screenshot/lothesome-ja.png" alt="Japanese" width="320" /><br>Japanese |
+| <img src="./screenshot/lothesome-fr.png" alt="The settings in French" width="320" /><br>The settings in French |  |
 
 ## Building
 

@@ -7,16 +7,40 @@
 
 es:
   singular:
-    # view/widgets/navbar.cpp
+    # app/settings_page.cpp, view/widgets/navbar.cpp
     "1/3 oct": "1/3 oct"
+    # app/settings_page.cpp
+    "4 on the analyzer as well.": "También 4 en el analizador."
+    # app/settings_page.cpp
+    "6 as well.": "También 6."
     # view/widgets/help_popup.cpp
     "ANALYZER": "ANALIZADOR"
     # view/widgets/help_popup.cpp
-    "Bars / 1/3 octave / waterfall": "Barras / 1/3 octava / cascada"
+    "Analyzer / settings": "Analizador / ajustes"
+    # view/widgets/help_popup.cpp
+    "Back to the analyzer": "Volver al analizador"
+    # view/widgets/help_popup.cpp
+    "Bars, 1/3 octave, waterfall": "Barras, 1/3 octava, cascada"
+    # view/widgets/help_popup.cpp
+    "Change": "Cambiar"
+    # view/widgets/help_popup.cpp
+    "Choose": "Elegir"
     # view/widgets/help_popup.cpp
     "ENTER 3 s": "ENTER 3 s"
     # view/widgets/help_popup.cpp
+    "ESC / 7": "ESC / 7"
+    # view/widgets/help_popup.cpp
+    "ESC / 8": "ESC / 8"
+    # app/settings_page.cpp
+    "Enter held 3 s on the analyzer as well.": "También Enter 3 s en el analizador."
+    # view/widgets/help_popup.cpp
     "Exit": "Salir"
+    # view/widgets/help_popup.cpp
+    "F / X": "F / X"
+    # app/analyzer_controller.cpp
+    "FFT bins %.1f Hz (bass) to %.1f Hz (top)": "Bins FFT de %.1f Hz (graves) a %.1f Hz (agudos)"
+    # app/settings_page.cpp
+    "Fast 125 ms, slow 1 s. 5 as well.": "Rápido 125 ms, lento 1 s. También 5."
     # view/widgets/help_popup.cpp
     "Fast or slow / day or night": "Rápido o lento / día o noche"
     # view/widgets/help_popup.cpp
@@ -29,34 +53,60 @@ es:
     "Hold %s to reset the meter": "Mantén %s para reiniciar la medida"
     # view/widgets/help_popup.cpp
     "Keyboard help": "Ayuda del teclado"
-    # app/app.cpp
-    "Meter reset": "Medida reiniciada"
     # view/widgets/help_popup.cpp
+    "LAeq and details / settings": "LAeq y detalles / ajustes"
+    # app/settings_page.cpp
+    "Language": "Idioma"
+    # app/app.cpp, app/settings_page.cpp
+    "Meter reset": "Medida reiniciada"
+    # app/settings_page.cpp, view/widgets/help_popup.cpp
     "Reset the meter": "Reiniciar la medida"
+    # view/widgets/help_popup.cpp
+    "SETTINGS": "AJUSTES"
     # app/app.cpp
     "Saved to %s": "Guardado en %s"
     # app/app.cpp
     "Screenshot failed: %s": "Falló la captura: %s"
+    # view/widgets/help_popup.cpp
+    "Scroll": "Desplazar"
+    # app/settings_page.cpp
+    "System: the language LANG names.": "Sistema: el idioma de LANG."
+    # app/settings_page.cpp
+    "Theme": "Tema"
     # app/analyzer_controller.cpp
     "USB off: switch to Host": "USB apagado: interruptor a Host"
-    # view/widgets/navbar.cpp
+    # app/analyzer_controller.cpp
+    "USB switch": "Interruptor USB"
+    # app/settings_page.cpp
+    "View": "Vista"
+    # app/settings_page.cpp, view/widgets/navbar.cpp
     "bars": "barras"
     # app/analyzer_controller.cpp
     "built-in mic or headset": "micro o cascos"
-    # view/widgets/navbar.cpp
+    # app/analyzer_controller.cpp
+    "dB re a full-scale sine, not dB SPL.": "dB respecto a un seno a fondo de escala, no dB SPL."
+    # app/settings_page.cpp, view/widgets/navbar.cpp
     "day": "día"
-    # view/widgets/navbar.cpp
+    # app/settings_page.cpp, view/widgets/navbar.cpp
     "fall": "cascada"
-    # view/widgets/navbar.cpp
+    # app/settings_page.cpp, view/widgets/navbar.cpp
     "fast": "rápido"
-    # view/widgets/navbar.cpp
+    # app/settings_page.cpp, view/widgets/navbar.cpp
     "night": "noche"
     # app/analyzer_controller.cpp
     "no microphone": "sin micrófono"
     # app/analyzer_controller.cpp
     "no sound from %s": "sin sonido de %s"
+    # app/analyzer_controller.cpp
+    "not looked at": "no comprobado"
     # view/widgets/navbar.cpp
+    "settings": "ajustes"
+    # app/settings_page.cpp, view/widgets/navbar.cpp
     "slow": "lento"
+    # app/settings_page.cpp
+    "system (%s)": "sistema (%s)"
     # app/analyzer_controller.cpp
     "test signal: %s": "señal de prueba: %s"
+    # app/analyzer_controller.cpp
+    "unknown": "desconocido"
   plural:

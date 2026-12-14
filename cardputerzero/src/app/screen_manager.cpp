@@ -7,6 +7,8 @@
 #include "screen_manager.h"
 
 #include "analyzer_screen.h"
+#include "meter_screen.h"
+#include "settings_screen.h"
 
 namespace app {
 namespace {
@@ -27,6 +29,13 @@ void current_page_observer(lv_observer_t* observer, lv_subject_t* subject) {
     manager->request_page(static_cast<model::AppPage>(lv_subject_get_int(subject)));
 }
 
+void language_observer(lv_observer_t* observer, lv_subject_t* subject) {
+    LV_UNUSED(subject);
+    if (auto* manager = static_cast<ScreenManager*>(lv_observer_get_target(observer))) {
+        manager->reload();
+    }
+}
+
 } // namespace
 
 ScreenManager::ScreenManager(viewmodel::BaseViewModel& view_model, AssetManager& assets,
@@ -40,6 +49,10 @@ ScreenManager::~ScreenManager() {
         lv_observer_remove(page_observer_);
         page_observer_ = nullptr;
     }
+    if (language_observer_) {
+        lv_observer_remove(language_observer_);
+        language_observer_ = nullptr;
+    }
 }
 
 void ScreenManager::start() {
@@ -51,6 +64,8 @@ void ScreenManager::start() {
                                                          current_page_observer,
                                                          this,
                                                          nullptr);
+    language_observer_ = lv_subject_add_observer_with_target(view_model_.language_subject(), language_observer,
+                                                             this, nullptr);
 }
 
 void ScreenManager::request_page(model::AppPage page) {
@@ -70,9 +85,25 @@ void ScreenManager::flush_requested_page() {
         return;
     }
 
-    load_screen(std::make_unique<screen::AnalyzerScreen>(view_model_, assets_, analyzer_));
-    loaded_page_ = model::AppPage::Analyzer;
+    switch (requested_page_) {
+        case model::AppPage::Meter:
+            load_screen(std::make_unique<screen::MeterScreen>(view_model_, assets_));
+            break;
+        case model::AppPage::Settings:
+            load_screen(std::make_unique<screen::SettingsScreen>(view_model_, assets_));
+            break;
+        default:
+            load_screen(std::make_unique<screen::AnalyzerScreen>(view_model_, assets_, analyzer_));
+            break;
+    }
+    loaded_page_ = requested_page_;
     has_loaded_page_ = true;
+}
+
+/* The page as it is, built again: a new language. */
+void ScreenManager::reload() {
+    has_loaded_page_ = false;
+    request_page(requested_page_);
 }
 
 lv_obj_t* ScreenManager::current_screen() const {

@@ -20,6 +20,15 @@ BaseViewModel::BaseViewModel()
       source_state_subject_(static_cast<int>(SourceState::None)),
       meter_subject_(""),
       clip_subject_(false),
+      big_subject_(""),
+      readings_subject_(""),
+      details_subject_(""),
+      scroll_subject_(0),
+      st_rows_subject_(""),
+      st_selected_subject_(0),
+      st_status_subject_(""),
+      st_key_subject_(0),
+      language_subject_(kLanguageAuto),
       reset_subject_(0),
       quit_requested_subject_(false) {}
 
@@ -34,6 +43,15 @@ lv_subject_t* BaseViewModel::source_subject() { return source_subject_.native();
 lv_subject_t* BaseViewModel::source_state_subject() { return source_state_subject_.native(); }
 lv_subject_t* BaseViewModel::meter_subject() { return meter_subject_.native(); }
 lv_subject_t* BaseViewModel::clip_subject() { return clip_subject_.native(); }
+lv_subject_t* BaseViewModel::big_subject() { return big_subject_.native(); }
+lv_subject_t* BaseViewModel::readings_subject() { return readings_subject_.native(); }
+lv_subject_t* BaseViewModel::details_subject() { return details_subject_.native(); }
+lv_subject_t* BaseViewModel::scroll_subject() { return scroll_subject_.native(); }
+lv_subject_t* BaseViewModel::st_rows_subject() { return st_rows_subject_.native(); }
+lv_subject_t* BaseViewModel::st_selected_subject() { return st_selected_subject_.native(); }
+lv_subject_t* BaseViewModel::st_status_subject() { return st_status_subject_.native(); }
+lv_subject_t* BaseViewModel::st_key_subject() { return st_key_subject_.native(); }
+lv_subject_t* BaseViewModel::language_subject() { return language_subject_.native(); }
 lv_subject_t* BaseViewModel::reset_subject() { return reset_subject_.native(); }
 lv_subject_t* BaseViewModel::quit_requested_subject() { return quit_requested_subject_.native(); }
 
@@ -51,10 +69,24 @@ void BaseViewModel::toggle_dark_mode() {
 
 model::AppPage BaseViewModel::current_page() const { return model_.current_page(); }
 
+void BaseViewModel::show_page(model::AppPage page) {
+    model_.set_current_page(page);
+    publish_all();
+}
+
+void BaseViewModel::toggle_page(model::AppPage page) {
+    show_page(model_.current_page() == page ? model::AppPage::Analyzer : page);
+}
+
 model::View BaseViewModel::view() const { return model_.view(); }
 
 void BaseViewModel::set_view(model::View view) {
     model_.set_view(view);
+    publish_all();
+}
+
+void BaseViewModel::cycle_view() {
+    model_.cycle_view();
     publish_all();
 }
 
@@ -85,6 +117,45 @@ void BaseViewModel::set_meter(const char* text, bool clip) {
     }
     if (lv_subject_get_int(clip_subject_.native()) != (clip ? 1 : 0)) {
         clip_subject_.set(clip);
+    }
+}
+
+void BaseViewModel::set_meter_page(const char* big, const char* readings, const char* details) {
+    if (std::string_view(big_subject_.value()) != big) {
+        big_subject_.set(big);
+    }
+    if (std::string_view(readings_subject_.value()) != readings) {
+        readings_subject_.set(readings);
+    }
+    if (std::string_view(details_subject_.value()) != details) {
+        details_subject_.set(details);
+    }
+}
+
+void BaseViewModel::scroll(int direction) {
+    scroll_subject_.set(direction);
+    scroll_subject_.set(0);
+}
+
+void BaseViewModel::settings_key(SettingsKey key) {
+    st_key_subject_.set(static_cast<int>(key));
+    st_key_subject_.set(static_cast<int>(SettingsKey::None));
+}
+
+void BaseViewModel::set_settings(const char* rows, int selected, const char* status) {
+    st_rows_subject_.set(rows);
+    st_selected_subject_.set(selected);
+    st_status_subject_.set(status);
+}
+
+int BaseViewModel::language() const { return language_; }
+
+void BaseViewModel::set_language(int language) {
+    const bool same = language_ == language;
+    language_ = language;
+    language_subject_.set(language);
+    if (same) {
+        lv_subject_notify(language_subject_.native());  /* LANG's applied: drawn again all the same */
     }
 }
 

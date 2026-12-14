@@ -7,16 +7,40 @@
 
 en:
   singular:
-    # view/widgets/navbar.cpp
+    # app/settings_page.cpp, view/widgets/navbar.cpp
     "1/3 oct": ~
+    # app/settings_page.cpp
+    "4 on the analyzer as well.": ~
+    # app/settings_page.cpp
+    "6 as well.": ~
     # view/widgets/help_popup.cpp
     "ANALYZER": ~
     # view/widgets/help_popup.cpp
-    "Bars / 1/3 octave / waterfall": ~
+    "Analyzer / settings": ~
+    # view/widgets/help_popup.cpp
+    "Back to the analyzer": ~
+    # view/widgets/help_popup.cpp
+    "Bars, 1/3 octave, waterfall": ~
+    # view/widgets/help_popup.cpp
+    "Change": ~
+    # view/widgets/help_popup.cpp
+    "Choose": ~
     # view/widgets/help_popup.cpp
     "ENTER 3 s": ~
     # view/widgets/help_popup.cpp
+    "ESC / 7": ~
+    # view/widgets/help_popup.cpp
+    "ESC / 8": ~
+    # app/settings_page.cpp
+    "Enter held 3 s on the analyzer as well.": ~
+    # view/widgets/help_popup.cpp
     "Exit": ~
+    # view/widgets/help_popup.cpp
+    "F / X": ~
+    # app/analyzer_controller.cpp
+    "FFT bins %.1f Hz (bass) to %.1f Hz (top)": ~
+    # app/settings_page.cpp
+    "Fast 125 ms, slow 1 s. 5 as well.": ~
     # view/widgets/help_popup.cpp
     "Fast or slow / day or night": ~
     # view/widgets/help_popup.cpp
@@ -29,34 +53,60 @@ en:
     "Hold %s to reset the meter": ~
     # view/widgets/help_popup.cpp
     "Keyboard help": ~
-    # app/app.cpp
-    "Meter reset": ~
     # view/widgets/help_popup.cpp
+    "LAeq and details / settings": ~
+    # app/settings_page.cpp
+    "Language": ~
+    # app/app.cpp, app/settings_page.cpp
+    "Meter reset": ~
+    # app/settings_page.cpp, view/widgets/help_popup.cpp
     "Reset the meter": ~
+    # view/widgets/help_popup.cpp
+    "SETTINGS": ~
     # app/app.cpp
     "Saved to %s": ~
     # app/app.cpp
     "Screenshot failed: %s": ~
+    # view/widgets/help_popup.cpp
+    "Scroll": ~
+    # app/settings_page.cpp
+    "System: the language LANG names.": ~
+    # app/settings_page.cpp
+    "Theme": ~
     # app/analyzer_controller.cpp
     "USB off: switch to Host": ~
-    # view/widgets/navbar.cpp
+    # app/analyzer_controller.cpp
+    "USB switch": ~
+    # app/settings_page.cpp
+    "View": ~
+    # app/settings_page.cpp, view/widgets/navbar.cpp
     "bars": ~
     # app/analyzer_controller.cpp
     "built-in mic or headset": ~
-    # view/widgets/navbar.cpp
+    # app/analyzer_controller.cpp
+    "dB re a full-scale sine, not dB SPL.": ~
+    # app/settings_page.cpp, view/widgets/navbar.cpp
     "day": ~
-    # view/widgets/navbar.cpp
+    # app/settings_page.cpp, view/widgets/navbar.cpp
     "fall": ~
-    # view/widgets/navbar.cpp
+    # app/settings_page.cpp, view/widgets/navbar.cpp
     "fast": ~
-    # view/widgets/navbar.cpp
+    # app/settings_page.cpp, view/widgets/navbar.cpp
     "night": ~
     # app/analyzer_controller.cpp
     "no microphone": ~
     # app/analyzer_controller.cpp
     "no sound from %s": ~
+    # app/analyzer_controller.cpp
+    "not looked at": ~
     # view/widgets/navbar.cpp
+    "settings": ~
+    # app/settings_page.cpp, view/widgets/navbar.cpp
     "slow": ~
+    # app/settings_page.cpp
+    "system (%s)": ~
     # app/analyzer_controller.cpp
     "test signal: %s": ~
+    # app/analyzer_controller.cpp
+    "unknown": ~
   plural:

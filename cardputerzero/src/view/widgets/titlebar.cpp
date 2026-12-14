@@ -173,14 +173,17 @@ void TitleBar::build() {
 
 /*
  * The arrows that work here without Fn, F X Z C, shown after the title
- * where a page has them (Errant Moving Map's). The analyzer has none: its
- * keys are 4 to 8 and Enter.
+ * where a page has them (Errant Moving Map's): up and down on the meter
+ * page (scroll) and the settings (choose). The analyzer has none.
  */
 void TitleBar::refresh_arrows() {
     if (!arrows_label_) {
         return;
     }
-    const std::string text;
+    std::string text;
+    if (view_model_.current_page() != model::AppPage::Analyzer) {
+        text = std::string(ICON_CARET_UP) + ICON_CARET_DOWN;
+    }
     lv_label_set_text(arrows_label_, text.c_str());
     set_visible(arrows_label_, !text.empty());
     /* The title gives way to the arrows, not the other way round. */

@@ -15,6 +15,7 @@
 #include "logger.h"
 #include "screen_manager.h"
 #include "screenshot_service.h"
+#include "settings_page.h"
 #include "theme.h"
 #include "toast.h"
 #include "tr.h"
@@ -115,7 +116,9 @@ void persist_observer(lv_observer_t* observer, lv_subject_t* subject) {
     now.dark_mode = p->view_model->is_dark_mode();
     now.view = static_cast<int>(p->view_model->view());
     now.slow = p->view_model->slow();
-    if (now.dark_mode == p->last.dark_mode && now.view == p->last.view && now.slow == p->last.slow) {
+    now.language = p->view_model->language();
+    if (now.dark_mode == p->last.dark_mode && now.view == p->last.view && now.slow == p->last.slow &&
+        now.language == p->last.language) {
         return;
     }
     p->last = now;
@@ -129,8 +132,9 @@ void persist_observer(lv_observer_t* observer, lv_subject_t* subject) {
 
 class ShortcutController {
 public:
-    ShortcutController(viewmodel::BaseViewModel& view_model, AssetManager& assets)
+    ShortcutController(viewmodel::BaseViewModel& view_model, AssetManager& assets, SettingsPage& settings)
         : view_model_(view_model),
+          settings_(settings),
           toast_(std::make_unique<view::widgets::Toast>(lv_layer_top(), view_model, assets)),
           help_popup_(std::make_unique<view::widgets::HelpPopup>(lv_layer_top(), view_model, assets)) {
         toast_->build();
@@ -194,11 +198,39 @@ private:
             return true;
         }
 
+        const auto page = view_model_.current_page();
+        if (key >= '4' && key <= '8') {
+            return false;   /* the nav bar's, on every page */
+        }
+
+        /* Off the analyzer, ESC goes back to it, at once. */
+        if (page != model::AppPage::Analyzer && key == LV_KEY_ESC) {
+            if (!long_pressed) {
+                view_model_.show_page(model::AppPage::Analyzer);
+            }
+            return true;
+        }
+
+        /* The settings: up and down choose, Enter changes. */
+        if (page == model::AppPage::Settings) {
+            if (!long_pressed) {
+                settings_.handle_key(key);
+            }
+            return true;
+        }
+
+        /* The meter page: up and down scroll; Enter held resets, below. */
+        if (page == model::AppPage::Meter && !long_pressed &&
+            (key == LV_KEY_UP || key == LV_KEY_DOWN || key == 'f' || key == 'F' || key == 'x' || key == 'X')) {
+            view_model_.scroll(key == LV_KEY_DOWN || key == 'x' || key == 'X' ? 1 : -1);
+            return true;
+        }
+
         /* ESC held 3 s exits; Enter held 3 s resets the meter -- a hold,
          * not a press, as the Tab5's half-second touch, so no stray key
          * wipes a measurement. Each says so while it is held. */
         if (key != LV_KEY_ESC && key != LV_KEY_ENTER) {
-            return false;   /* 4 to 8: the nav bar's */
+            return true;    /* no other key does anything here */
         }
         if (long_pressed) {
             if (held_key_ == key) {
@@ -245,6 +277,7 @@ private:
     }
 
     viewmodel::BaseViewModel& view_model_;
+    SettingsPage& settings_;
     std::unique_ptr<view::widgets::Toast> toast_;
     std::unique_ptr<view::widgets::HelpPopup> help_popup_;
     uint32_t held_key_{0};
@@ -330,6 +363,10 @@ int Application::run() {
     view_model.set_dark_mode(config.dark_mode);
     view_model.set_view(static_cast<model::View>(config.view));
     view_model.set_slow(config.slow);
+    /* A language chosen on the settings page, over LANG's. */
+    SettingsPage::apply_language(config.language);
+    view_model.set_language(config.language);
+    LOG_INFO("language: {} ({})", i18n_lang_code(i18n_lang()), config.language < 0 ? "LANG's" : "chosen");
 
 #if USE_DESKTOP
     DesktopSimulatorFrame simulator_frame(assets);
@@ -366,17 +403,19 @@ int Application::run() {
 
     ScreenManager screen_manager(view_model, assets, analyzer);
     screen_manager.start();
-    ShortcutController shortcuts(view_model, assets);
+    SettingsPage settings(view_model);
+    ShortcutController shortcuts(view_model, assets, settings);
 
     Persistence persistence{user_config_path, &view_model, config};
     auto* dark_observer = lv_subject_add_observer(view_model.dark_mode_subject(), persist_observer, &persistence);
     auto* view_observer = lv_subject_add_observer(view_model.view_subject(), persist_observer, &persistence);
     auto* slow_observer = lv_subject_add_observer(view_model.slow_subject(), persist_observer, &persistence);
+    auto* language_observer = lv_subject_add_observer(view_model.language_subject(), persist_observer, &persistence);
 
 #if USE_DESKTOP
     /* LOTHESOME_KEYS (simulator only): keys typed one every 400 ms from
      * the start. Plain characters as themselves; \n Enter, \N Enter held,
-     * \e ESC, \h HELP, \w a pause. */
+     * \e ESC, \h HELP, \d down, \u up, \w a pause. */
     std::string keys = std::getenv("LOTHESOME_KEYS") ? std::getenv("LOTHESOME_KEYS") : "";
     size_t key_at = 0;
     uint32_t next_key = lv_tick_get() + 1000;
@@ -411,6 +450,8 @@ int Application::run() {
                     case 'N': k = LV_KEY_ENTER; held = true; break;
                     case 'e': k = LV_KEY_ESC; break;
                     case 'h': k = platform::kKeyHelp; break;
+                    case 'd': k = LV_KEY_DOWN; break;
+                    case 'u': k = LV_KEY_UP; break;
                     default: k = 0; break;
                 }
             }
@@ -427,7 +468,7 @@ int Application::run() {
         }
     }
 
-    for (auto* o : {quit_observer, dark_observer, view_observer, slow_observer}) {
+    for (auto* o : {quit_observer, dark_observer, view_observer, slow_observer, language_observer}) {
         if (o) {
             lv_observer_remove(o);
         }

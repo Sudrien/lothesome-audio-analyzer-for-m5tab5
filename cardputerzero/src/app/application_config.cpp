@@ -6,6 +6,8 @@
 
 #include "application_config.h"
 
+#include "tr.h"     /* i18n.h, as C */
+
 #include <algorithm>
 #include <cctype>
 #include <cstdlib>
@@ -95,6 +97,17 @@ bool load_application_config(const std::string& path,
         if (section == "application" && key == "dark_mode") {
             if (!parse_bool(value, config.dark_mode)) {
                 error = "invalid dark_mode value at line " + std::to_string(line_number);
+                return false;
+            }
+        } else if (section == "application" && key == "language") {
+            config.language = -1;
+            for (int l = 0; l < I18N_LANG_COUNT; ++l) {
+                if (lowercase(value) == lowercase(i18n_lang_code(static_cast<i18n_lang_t>(l)))) {
+                    config.language = l;
+                }
+            }
+            if (config.language < 0 && lowercase(value) != "auto") {
+                error = "invalid language value at line " + std::to_string(line_number);
                 return false;
             }
         } else if (section == "analyzer" && key == "view") {
@@ -232,6 +245,10 @@ bool save_application_config(const std::string& path,
     static const char* const kViews[] = {"bars", "oct", "fall"};
     return save_config_values(path,
                               {{"application", "dark_mode", config.dark_mode ? "yes" : "no"},
+                               {"application", "language",
+                                config.language >= 0 && config.language < I18N_LANG_COUNT
+                                    ? i18n_lang_code(static_cast<i18n_lang_t>(config.language))
+                                    : "auto"},
                                {"analyzer", "view", kViews[config.view >= 0 && config.view < 3 ? config.view : 0]},
                                {"analyzer", "slow", config.slow ? "yes" : "no"}},
                               error);

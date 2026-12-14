@@ -58,18 +58,26 @@ CONF
 
 w='\w\w\w\w\w'      # two seconds of nothing, for a page to settle
 
-# The views
+# The views, 4 going round them
 shot bars         4000 chord ''
 shot oct          6000 pink  ''      dark oct yes
 shot fall         11500 sweep ''     dark fall
 shot bars-light   4000 chord ''      light
 shot oct-light    4000 chord ''      light oct
-# The keys
-shot oct-key      5000 chord "5$w"
+shot view-key     5000 chord "4$w"
+# 7: the meter's readings large, and the details
+shot meter        5000 pink  "7$w"
+shot meter-light  5000 chord "7$w"   light
+# 8: the settings, and a language chosen there
+shot settings     4500 chord "8$w"
+shot settings-lang 7000 chord "8\\d\\d\\d\\n\\n$w"
+# Enter held, and HELP on each page
 shot reset        2200 chord "\\N$w"
 shot help         4000 chord "\\h$w"
+shot help-meter   4500 chord "7\\h$w"
+shot help-settings 4500 chord "8\\h$w"
 # What the source line says
 shot usb-off      4000 chord ''      dark bars no C "$scratch/slave"
 # Two of the other languages
 shot ja           4000 chord ''      dark oct no ja_JP.UTF-8
-shot fr           4000 chord "\\h$w" light bars no fr_FR.UTF-8
+shot fr           4500 chord "8$w"   light bars no fr_FR.UTF-8

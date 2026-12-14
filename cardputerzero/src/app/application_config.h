@@ -17,6 +17,10 @@ struct ApplicationConfig {
     /* [analyzer] -- written back to the user's copy as they change. */
     int view = 0;               /* view=bars|oct|fall (model::View) */
     bool slow = false;          /* slow=: 1/3 octaves Slow rather than Fast */
+
+    /* [application] language=auto (LANG's), or en, zh-CN, ja, es, pt, fr,
+     * it: viewmodel::kLanguageAuto or an i18n_lang_t. */
+    int language = -1;
 };
 
 bool load_application_config(const std::string& path,
