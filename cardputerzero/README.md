@@ -37,7 +37,8 @@ end and the Host/Slave check want a board.
 - **FALL** -- the bars as a strip, and under it ten seconds of waterfall,
   newest at the top.
 - **The meter** -- LAeq, LAFmax and LCpeak since the last reset, and the
-  time since it; CLIP when the input reaches full scale.
+  time since it, on key 7's page; CLIP, over the source line, when the
+  input reaches full scale.
 - **The meter page** (7) -- LAeq large, LAFmax, LCpeak and the time
   under it, then what is being listened to: the source, its rate and
   channels, the FFT's resolution, the Host/Slave switch.
@@ -80,7 +81,7 @@ language, the same five on every page; the page's own key is lit.
 | --- | --- |
 | 4 | The view: BARS, 1/3 OCT, FALL. The word says which is shown; a press shows the next. From another page, back to the analyzer |
 | 5 | Fast or Slow, the 1/3 octaves' time weighting. The word says which it is |
-| 6 | Day or night. The word says which it switches to |
+| 6 | Day or night. The word says which it is |
 | 7 | LAeq: the meter page, and from it back |
 | 8 | Settings, and from them back |
 | Hold Enter 3 s | Reset the meter, on the analyzer and the meter page. A press alone does not, so a stray key can't wipe a measurement |

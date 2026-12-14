@@ -44,7 +44,7 @@ void MeterScreen::build_content(lv_obj_t* content) {
     lv_label_bind_text(big, view_model().big_subject(), nullptr);
     reactive::bind_theme(big, view_model().dark_mode_subject(), reactive::ThemeRole::Text);
 
-    /* CLIP at the top right, as on the analyzer's meter line. */
+    /* CLIP at the top right, as on the analyzer's source line. */
     clip_ = lv_label_create(content);
     lv_label_set_text(clip_, same("CLIP"));
     lv_obj_set_style_text_font(clip_, f14 ? f14 : &lv_font_montserrat_14, 0);

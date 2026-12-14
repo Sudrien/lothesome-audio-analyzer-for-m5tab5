@@ -114,7 +114,7 @@ void NavBar::create_icon_buttons() {
  *   4  the view: BARS, 1/3 OCT, FALL -- the word says which is shown,
  *      a press shows the next (from another page, the analyzer again)
  *   5  Fast or Slow, the 1/3 octaves' weighting -- says which it is
- *   6  day or night -- says which it switches to
+ *   6  day or night -- says which it is, as 4 and 5 do (0056)
  *   7  LAeq: the meter's readings large, and what is being listened to
  *   8  the settings
  *
@@ -127,7 +127,7 @@ void NavBar::update_icon_buttons() {
     const std::array<IconSpec, 5> keys = {{
         {view_word, view_cb},
         {view_model_.slow() ? _("slow") : _("fast"), toggle_slow_cb},
-        {view_model_.is_dark_mode() ? _("day") : _("night"), toggle_theme_cb},
+        {view_model_.is_dark_mode() ? _("night") : _("day"), toggle_theme_cb},
         {same("LAeq"), meter_cb},
         {_("settings"), settings_cb},
     }};

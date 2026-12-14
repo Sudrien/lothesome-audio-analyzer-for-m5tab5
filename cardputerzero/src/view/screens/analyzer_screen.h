@@ -1,7 +1,7 @@
 /*
- * analyzer_screen.h -- the analyzer: a line naming the source, a line of
- * the meter's readings, and under them the graph -- the controller's
- * RGB565 frame in an lv_image. The Tab5's screen, from the top down.
+ * analyzer_screen.h -- the analyzer: a line naming the source, and under
+ * it the graph -- the controller's RGB565 frame in an lv_image. The
+ * meter's readings are key 7's page (0056).
  *
  * SPDX-License-Identifier: MIT
  */
@@ -34,7 +34,6 @@ private:
     lv_image_dsc_t dsc_{};
     lv_obj_t* image_{nullptr};
     lv_obj_t* source_label_{nullptr};
-    lv_obj_t* meter_label_{nullptr};
     lv_obj_t* clip_label_{nullptr};
     lv_timer_t* timer_{nullptr};
 };

@@ -21,10 +21,11 @@ namespace {
  * so this is the framerate's ceiling: 50 fps, the Tab5's ~47 at most. */
 constexpr uint32_t kRefreshMs = 20;
 
-/* Two lines of 12 px text over the graph: Noto Sans CJK's line is about
- * 1.45 its size (Errant's 0069), so 16, not 14, or the second is cut. */
+/* One line of 12 px text over the graph, the source: Noto Sans CJK's
+ * line is about 1.45 its size (Errant's 0069), so 16, not 14. The meter's
+ * readings are key 7's page (0056), so the graph has the rest. */
 constexpr int kLineH = 16;
-constexpr int kGraphY = 2 * kLineH;
+constexpr int kGraphY = kLineH;
 constexpr int kGraphH = view::kScreenHeight - view::kTitleBarHeight - view::kNavBarHeight - kGraphY;
 
 } // namespace
@@ -55,20 +56,13 @@ void AnalyzerScreen::build_content(lv_obj_t* content) {
     lv_obj_set_style_text_font(source_label_, f, 0);
     lv_label_bind_text(source_label_, view_model().source_subject(), nullptr);
 
-    meter_label_ = lv_label_create(content);
-    lv_obj_set_size(meter_label_, view::kScreenWidth - 6, kLineH);
-    lv_obj_set_pos(meter_label_, 3, kLineH);
-    lv_label_set_long_mode(meter_label_, LV_LABEL_LONG_CLIP);
-    lv_obj_set_style_text_font(meter_label_, f, 0);
-    lv_label_bind_text(meter_label_, view_model().meter_subject(), nullptr);
-    reactive::bind_theme(meter_label_, view_model().dark_mode_subject(), reactive::ThemeRole::Text);
-
-    /* CLIP over the right of the meter line, as the Tab5 puts it beside
-     * the readings: the input hit full scale, so they read low. */
+    /* CLIP over the right of the source line: the input hit full scale,
+     * so the readings are low. The Tab5 puts it beside them; here they
+     * are on key 7's page, and it shows there too. */
     clip_label_ = lv_label_create(content);
     lv_label_set_text(clip_label_, same("CLIP"));
     lv_obj_set_style_text_font(clip_label_, f, 0);
-    lv_obj_align(clip_label_, LV_ALIGN_TOP_RIGHT, -3, kLineH);
+    lv_obj_align(clip_label_, LV_ALIGN_TOP_RIGHT, -3, 0);
     lv_obj_set_style_bg_opa(clip_label_, LV_OPA_COVER, 0);
     lv_obj_set_style_pad_hor(clip_label_, 3, 0);
 

@@ -18,7 +18,6 @@ BaseViewModel::BaseViewModel()
       slow_subject_(model_.slow()),
       source_subject_(""),
       source_state_subject_(static_cast<int>(SourceState::None)),
-      meter_subject_(""),
       clip_subject_(false),
       big_subject_(""),
       readings_subject_(""),
@@ -41,7 +40,6 @@ lv_subject_t* BaseViewModel::view_subject() { return view_subject_.native(); }
 lv_subject_t* BaseViewModel::slow_subject() { return slow_subject_.native(); }
 lv_subject_t* BaseViewModel::source_subject() { return source_subject_.native(); }
 lv_subject_t* BaseViewModel::source_state_subject() { return source_state_subject_.native(); }
-lv_subject_t* BaseViewModel::meter_subject() { return meter_subject_.native(); }
 lv_subject_t* BaseViewModel::clip_subject() { return clip_subject_.native(); }
 lv_subject_t* BaseViewModel::big_subject() { return big_subject_.native(); }
 lv_subject_t* BaseViewModel::readings_subject() { return readings_subject_.native(); }
@@ -111,10 +109,7 @@ void BaseViewModel::set_source(const char* text, SourceState state) {
     }
 }
 
-void BaseViewModel::set_meter(const char* text, bool clip) {
-    if (std::string_view(meter_subject_.value()) != text) {
-        meter_subject_.set(text);
-    }
+void BaseViewModel::set_clip(bool clip) {
     if (lv_subject_get_int(clip_subject_.native()) != (clip ? 1 : 0)) {
         clip_subject_.set(clip);
     }

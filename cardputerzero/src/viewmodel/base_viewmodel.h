@@ -46,7 +46,6 @@ public:
     lv_subject_t* slow_subject();
     lv_subject_t* source_subject();         /* the source line */
     lv_subject_t* source_state_subject();   /* SourceState */
-    lv_subject_t* meter_subject();          /* LAeq, LAFmax, LCpeak */
     lv_subject_t* clip_subject();
     /* The meter page: LAeq large, the other readings, and what the
      * analyzer is listening to, a line each. */
@@ -83,7 +82,7 @@ public:
 
     /* From the analyzer controller. */
     void set_source(const char* text, SourceState state);
-    void set_meter(const char* text, bool clip);
+    void set_clip(bool clip);
     void set_meter_page(const char* big, const char* readings, const char* details);
     void scroll(int direction);
     void settings_key(SettingsKey key);
@@ -110,7 +109,6 @@ private:
     reactive::BoolSubject slow_subject_;
     reactive::StringSubject<192> source_subject_;
     reactive::IntSubject source_state_subject_;
-    reactive::StringSubject<128> meter_subject_;
     reactive::BoolSubject clip_subject_;
     reactive::StringSubject<32> big_subject_;
     reactive::StringSubject<96> readings_subject_;

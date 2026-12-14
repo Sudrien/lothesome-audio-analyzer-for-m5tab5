@@ -1304,6 +1304,20 @@ French; `tools/screenshots.sh` makes all seventeen pictures. The
 cp0-cross package passes the template's validator. *Not checked:* a
 CardputerZero.
 
+### 0056 -- the analyzer without the meter's line; 6 says the theme it is
+
+The analyzer's second line, the meter's readings, is gone: they are key
+7's page (0055), and the graph has the 16 px -- 94 px rather than 78, so
+the waterfall's ten seconds are 61 rows rather than 49. CLIP moves to the right of the
+source line, and is on key 7's page as it was. `set_meter()` is
+`set_clip()`, the line's subject gone with it.
+
+Key 6's word is the theme shown, *night* or *day*, as 4's is the view
+and 5's the weighting; it said what it would switch to.
+
+*Checked:* the simulator, `tools/screenshots.sh` again; ctest. *Not
+checked:* a CardputerZero.
+
 ## The `umode` branch
 
 The analyzer built for a box. It runs in RISC-V user mode, in one block

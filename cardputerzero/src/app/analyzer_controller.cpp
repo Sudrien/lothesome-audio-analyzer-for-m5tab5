@@ -88,8 +88,8 @@ bool AnalyzerController::compose(uint16_t* px, int w, int h, int view, bool dark
     return true;
 }
 
-/* The source line, as the Tab5's draw_source(), and the meter's, as its
- * draw_meters(): "LAeq -41.2  LAFmax -30.1  LCpeak -12.4  0:01:23". */
+/* The source line, as the Tab5's draw_source(), CLIP, and on key 7's
+ * page the meter's readings, as its draw_meters(). */
 void AnalyzerController::refresh_lines() {
     const auto info = capture_->info();
     std::string text;
@@ -154,9 +154,7 @@ void AnalyzerController::refresh_lines() {
     level(lcpeak, sizeof(lcpeak), m.lcpeak);
     char elapsed[24];
     std::snprintf(elapsed, sizeof(elapsed), "%u:%02u:%02u", t / 3600, t / 60 % 60, t % 60);
-    char buf[96];
-    std::snprintf(buf, sizeof(buf), "LAeq %s  LAFmax %s  LCpeak %s  %s", laeq, lafmax, lcpeak, elapsed);
-    view_model_.set_meter(buf, m.clip);
+    view_model_.set_clip(m.clip);
 
     /* The meter page (7): LAeq large, the rest under it, then a line each
      * of what is being listened to and how it is measured. */
@@ -164,6 +162,7 @@ void AnalyzerController::refresh_lines() {
         return;
     }
     const std::string big = std::string(laeq) + " dB";
+    char buf[96];
     std::snprintf(buf, sizeof(buf), "LAFmax %s   LCpeak %s   %s", lafmax, lcpeak, elapsed);
     std::string details = text;
     if (info.rate) {
