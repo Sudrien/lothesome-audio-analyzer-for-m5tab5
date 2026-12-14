@@ -1,0 +1,64 @@
+{
+  "app_name": "Lothesome",
+  "package_name": "lothesome_analyzer",
+  "version": "0.1.0",
+  "description": "Live audio analyzer: spectrum, 1/3-octave RTA, waterfall and sound level meter",
+  "store": {
+    "summary": "A live audio analyzer: spectrum, 1/3-octave bands, a waterfall and a sound level meter.",
+    "description": "The spectrum from 20 Hz to the source's Nyquist, one bar per pixel column; the 31 standard 1/3-octave bands, Fast or Slow, so pink noise reads flat; and the last ten seconds as a waterfall. Above them, a sound level meter: LAeq, LAFmax and LCpeak since the last reset, and CLIP when the input hits full scale.\n\nIt listens to a USB microphone if one is plugged in (set the Host/Slave switch to Host; the screen says so if it is not), else the built-in microphone or a headset.\n\nLevels are dB relative to a full-scale sine, not dB SPL: converting to SPL needs a calibrated reference.\n\nIn seven languages, following system LANG: English, Chinese, Japanese, Spanish, Portuguese, French and Italian.\n\nAlso available for the M5Stack Tab5.",
+    "categories": [
+      "TODO: pick 1-2 real categories from docs/APP_BUILDER_JSON.md"
+    ],
+    "screenshots": [
+      "screenshot/lothesome-bars.png",
+      "screenshot/lothesome-oct.png",
+      "screenshot/lothesome-fall.png",
+      "screenshot/lothesome-bars-light.png",
+      "screenshot/lothesome-usb-off.png",
+      "screenshot/lothesome-help.png"
+    ],
+    "icon": "assets/images/lothesome.png",
+    "license": "MIT",
+    "source_repo": "https://github.com/Sudrien/lothesome-audio-analyzer-for-m5tab5",
+    "author": {
+      "github": "Sudrien",
+      "display_name": "Sudrien"
+    },
+    "share_code": "TODO",
+    "permissions": {
+      "camera": false,
+      "microphone": true,
+      "imu": false,
+      "network": false,
+      "additional_hardware": true,
+      "background_service": false,
+      "external_display": false
+    },
+    "locales": {
+      "zh-CN": {
+        "title": "Lothesome",
+        "summary": "实时音频分析仪：频谱、1/3 倍频程、瀑布图和声级计。"
+      },
+      "ja": {
+        "title": "Lothesome",
+        "summary": "リアルタイム音響アナライザー：スペクトル、1/3 オクターブ、滝表示、騒音計。"
+      },
+      "es": {
+        "title": "Lothesome",
+        "summary": "Analizador de audio en vivo: espectro, tercios de octava, cascada y sonómetro."
+      },
+      "pt": {
+        "title": "Lothesome",
+        "summary": "Analisador de áudio ao vivo: espectro, terços de oitava, cascata e medidor de nível sonoro."
+      },
+      "fr": {
+        "title": "Lothesome",
+        "summary": "Analyseur audio en direct : spectre, tiers d'octave, cascade et sonomètre."
+      },
+      "it": {
+        "title": "Lothesome",
+        "summary": "Analizzatore audio dal vivo: spettro, terzi d'ottava, cascata e fonometro."
+      }
+    }
+  }
+}

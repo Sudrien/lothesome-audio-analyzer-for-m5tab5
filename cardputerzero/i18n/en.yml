@@ -1,0 +1,62 @@
+# en -- the screen's text. Edit the values; the keys are the
+# English in the source and are rewritten by `extract`.
+# ~ means not translated: the screen shows the key. Then run `compile`
+# and commit cardputerzero/src/i18n/i18n_tab.c with this file:
+#   m5tab5/tools/i18n.py --src cardputerzero/src --yml cardputerzero/i18n --out cardputerzero/src/i18n/i18n_tab.c compile
+# Format: m5tab5/tools/i18n.py's docstring.
+
+en:
+  singular:
+    # view/widgets/navbar.cpp
+    "1/3 oct": ~
+    # view/widgets/help_popup.cpp
+    "ANALYZER": ~
+    # view/widgets/help_popup.cpp
+    "Bars / 1/3 octave / waterfall": ~
+    # view/widgets/help_popup.cpp
+    "ENTER 3 s": ~
+    # view/widgets/help_popup.cpp
+    "Exit": ~
+    # view/widgets/help_popup.cpp
+    "Fast or slow / day or night": ~
+    # view/widgets/help_popup.cpp
+    "HELP / ESC  Close   PRSC  Screenshot": ~
+    # view/widgets/help_popup.cpp
+    "HOLD ESC 3 s": ~
+    # app/app.cpp
+    "Hold %s to exit": ~
+    # app/app.cpp
+    "Hold %s to reset the meter": ~
+    # view/widgets/help_popup.cpp
+    "Keyboard help": ~
+    # app/app.cpp
+    "Meter reset": ~
+    # view/widgets/help_popup.cpp
+    "Reset the meter": ~
+    # app/app.cpp
+    "Saved to %s": ~
+    # app/app.cpp
+    "Screenshot failed: %s": ~
+    # app/analyzer_controller.cpp
+    "USB off: switch to Host": ~
+    # view/widgets/navbar.cpp
+    "bars": ~
+    # app/analyzer_controller.cpp
+    "built-in mic or headset": ~
+    # view/widgets/navbar.cpp
+    "day": ~
+    # view/widgets/navbar.cpp
+    "fall": ~
+    # view/widgets/navbar.cpp
+    "fast": ~
+    # view/widgets/navbar.cpp
+    "night": ~
+    # app/analyzer_controller.cpp
+    "no microphone": ~
+    # app/analyzer_controller.cpp
+    "no sound from %s": ~
+    # view/widgets/navbar.cpp
+    "slow": ~
+    # app/analyzer_controller.cpp
+    "test signal: %s": ~
+  plural:

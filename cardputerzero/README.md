@@ -1,0 +1,187 @@
+<p align="center">
+  <img src="./screenshot/lothesome-bars.png" alt="The spectrum, in the desktop simulator, on a made-up chord" width="320" />
+  <img src="./screenshot/lothesome-oct.png" alt="The 1/3 octaves on pink noise, Slow" width="320" />
+</p>
+
+# Lothesome Audio Analyzer *for CardputerZero*
+
+The Tab5 analyzer on the M5Stack CardputerZero: the spectrum from 20 Hz
+to the source's Nyquist, the 31 standard 1/3-octave bands, the last ten
+seconds as a waterfall, and a sound level meter.
+
+*The screenshots are the desktop simulator on made-up signals
+(`LOTHESOME_SIGNAL`), not a microphone. Every one is under
+[Screenshots](#screenshots).*
+
+It is built on [CardputerZero/template](https://github.com/CardputerZero/template),
+by way of [Errant Moving Map](https://github.com/Sudrien/errant-moving-map)'s
+app on it: LVGL 9.5, drawn by LVGL's fbdev driver straight into
+`/dev/fb0` on the device, the same app in an SDL simulator on a PC, the
+template's title bar, nav bar, help popup and Debian/APPLaunch
+packaging. The arithmetic is the Tab5 firmware's own, from `../m5tab5`,
+built unchanged: `main/spectrum.h` and `main/monoring.h`, which
+`make -C m5tab5/test` checks.
+
+**Not yet run on a CardputerZero.** It builds for one, and the package
+passes the template's checks; the capture, the built-in microphone's low
+end and the Host/Slave check want a board.
+
+## What it does
+
+- **BARS** -- one bar per pixel column, 298 of them, 20 Hz to Nyquist,
+  on the Tab5's five FFT stages: 2.9 Hz bins at the bottom, 47 Hz at the
+  top.
+- **1/3 OCT** -- the 31 bands, 20 Hz to 20 kHz, power in each, Fast
+  (125 ms) or Slow (1 s). Pink noise reads flat. A band past the
+  source's Nyquist is grey.
+- **FALL** -- the bars as a strip, and under it ten seconds of waterfall,
+  newest at the top.
+- **The meter** -- LAeq, LAFmax and LCpeak since the last reset, and the
+  time since it; CLIP when the input reaches full scale.
+- Day and night themes, and the view and Fast/Slow, kept across restarts.
+- The Tab5's seven languages -- English, 简体中文, 日本語, Español,
+  Português, Français, Italiano -- chosen by `LANG` as the app was
+  started.
+
+Levels are dB relative to a full-scale sine, not dB SPL, as on the Tab5.
+
+Not yet: MON (monitoring on headphones), and a source's deaf region
+greyed: the Tab5 knows its microphones go deaf under 80 Hz; this board's
+MEMS microphone has not been measured.
+
+## Sources
+
+The analyzer uses the first of these it finds, and names it on the line
+under the title:
+
+1. **A USB microphone**, on the USB-A port or the right USB-C one. The
+   **Host/Slave switch** on the left side must be at **Host**: at Slave
+   the board's USB hub is cut off, and the line says *USB off: switch to
+   Host*. It is looked for every two seconds, so plugging one in or out
+   is picked up.
+2. **The system's default capture device**: the built-in MEMS microphone
+   through the ES8389, or a headset on the jack.
+
+Each source's own sample rate is used; the line shows it when it is not
+48 kHz. A stereo source is averaged to mono, as the Tab5's array is.
+*no sound from ...* means the source has delivered nothing for two
+seconds.
+
+## Keys
+
+Along the bottom, each key's word sits over it, in the screen's
+language; the view being shown is lit.
+
+| Key | |
+| --- | --- |
+| 4 | BARS |
+| 5 | 1/3 OCT |
+| 6 | FALL |
+| 7 | Fast or Slow (the 1/3 octaves' time weighting; the word says which it is) |
+| 8 | Day or night (the word says which it switches to) |
+| Hold Enter 3 s | Reset the meter. A press alone does not, so a stray key can't wipe a measurement |
+| Hold ESC 3 s | Exit |
+| HELP | The keys, on screen |
+| PrtSc | Screenshot to `~/Pictures/Screenshots` |
+
+## Configuration
+
+`/etc/lothesome-analyzer.conf` on the device, `config/lothesome-analyzer.conf`
+here (the same file); the app writes what the keys change to
+`~/.config/lothesome-analyzer/lothesome-analyzer.conf`, read over it.
+
+```ini
+[application]
+dark_mode=yes
+
+[analyzer]
+# bars, oct or fall: the view at start
+view=bars
+# the 1/3 octaves Slow (1 s) rather than Fast (125 ms)
+slow=no
+```
+
+In the simulator:
+
+- `LOTHESOME_SIGNAL=` a made-up source in place of the devices:
+  `sine:1000`, `sine:1000@-6` (dBFS), `pink`, `white`, `sweep`, `chord`,
+  `silence` (`src/engine/test_signal.h`). Without it the simulator
+  listens to the PC's default microphone.
+- `LOTHESOME_USB_SYSFS=<dir>` reads the Host/Slave switch from a made-up
+  `/sys/bus/usb/devices` (a PC has no such switch, so it is not looked
+  for otherwise).
+- `LOTHESOME_CONFIG=<file>` reads and writes that config instead of the
+  repository's.
+- `LOTHESOME_KEYS` types keys, one every 400 ms from a second after start
+  (`\n` Enter, `\N` Enter held, `\e` ESC, `\h` HELP, `\w` a pause).
+- `LOTHESOME_SCREENSHOT_AFTER_MS=<ms>` takes a screenshot that long after
+  start and quits.
+
+`LANG=ja_JP.UTF-8 ./lothesome_analyzer` shows a language. The simulator
+draws text in the device's font, Noto Sans CJK, where the desktop has it
+(`sudo apt install fonts-noto-cjk`).
+
+### Translations
+
+The words are marked in the source as the Tab5's are (`_("...")`,
+`N_("...")`; see `src/i18n/tr.h`), kept in `i18n/<language>.yml`, and
+compiled into `src/i18n/i18n_tab.c` by the Tab5's own tool (0053). From
+the top of the repository:
+
+```shell
+T="--src cardputerzero/src --yml cardputerzero/i18n --out cardputerzero/src/i18n/i18n_tab.c"
+python3 m5tab5/tools/i18n.py $T extract   # new strings into the YAML, as ~
+python3 m5tab5/tools/i18n.py $T compile   # the YAML into the table
+```
+
+`ctest` fails while the YAML or the table is behind the source. A nav
+word has about 54 px; check a new one in every language.
+
+## Screenshots
+
+Every view and state, from `tools/screenshots.sh`, which runs the
+simulator once per picture with a made-up signal and keys typed by
+`LOTHESOME_KEYS`. Run it after a desktop build to make them again.
+
+| | |
+| --- | --- |
+| <img src="./screenshot/lothesome-bars.png" alt="BARS on a chord" width="320" /><br>BARS on a chord | <img src="./screenshot/lothesome-oct.png" alt="1/3 OCT on pink noise, Slow" width="320" /><br>1/3 OCT on pink noise, Slow |
+| <img src="./screenshot/lothesome-fall.png" alt="FALL on a sweep" width="320" /><br>FALL on a sweep | <img src="./screenshot/lothesome-bars-light.png" alt="Day" width="320" /><br>Day |
+| <img src="./screenshot/lothesome-oct-light.png" alt="1/3 OCT by day" width="320" /><br>1/3 OCT by day | <img src="./screenshot/lothesome-oct-key.png" alt="5: 1/3 OCT" width="320" /><br>5: 1/3 OCT |
+| <img src="./screenshot/lothesome-reset.png" alt="Enter held: the meter reset" width="320" /><br>Enter held: the meter reset | <img src="./screenshot/lothesome-usb-off.png" alt="The Host/Slave switch at Slave" width="320" /><br>The Host/Slave switch at Slave |
+| <img src="./screenshot/lothesome-help.png" alt="HELP" width="320" /><br>HELP | <img src="./screenshot/lothesome-ja.png" alt="Japanese" width="320" /><br>Japanese |
+| <img src="./screenshot/lothesome-fr.png" alt="HELP in French" width="320" /><br>HELP in French | |
+
+## Building
+
+As the template: see its README for the host packages. From this
+directory:
+
+```shell
+cmake --preset linux-x86-64                 # or darwin-arm64, ...
+cmake --build --preset linux-x86-64-dbg
+ctest --test-dir build/linux-x86-64 -C Debug  # the engine, the USB switch, the translations
+LOTHESOME_SIGNAL=chord ./build/linux-x86-64/Debug/lothesome_analyzer
+
+cmake --workflow --preset cp0-cross-package   # dist/lothesome-analyzer_0.1.0_arm64.deb
+REMOTE_USER=<user> REMOTE_HOST=<device-ip> ./deploy.sh
+```
+
+The cross build downloads the template's BSP sysroot on first configure.
+The analyzer's sources come from `../m5tab5` (`LOTHESOME_TAB5_DIR`), so
+build it inside this repository.
+
+Or let GitHub build it: `.github/workflows/cardputerzero.yml` runs on a
+`v*` tag, testing and packaging the app and adding the `.deb` to that
+tag's release beside the Tab5 firmware -- Errant Moving Map's workflow,
+renamed. The package's version is the tag's.
+
+Before publishing to the store, `app-builder.json`'s `categories` and
+`share_code` are still placeholders: the share code is the publisher's to
+choose, once.
+
+## Licence
+
+MIT. The template is M5Stack's, MIT (`LICENSE`); its fonts are under
+their own licences (`assets/fonts/LICENSE.txt`). The package carries
+LVGL's and miniaudio's licences, which are built in.

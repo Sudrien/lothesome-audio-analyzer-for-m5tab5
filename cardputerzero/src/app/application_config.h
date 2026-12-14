@@ -1,0 +1,42 @@
+/*
+ * SPDX-FileCopyrightText: 2026 M5Stack Technology CO LTD
+ *
+ * SPDX-License-Identifier: MIT
+ */
+
+#pragma once
+
+#include <string>
+#include <vector>
+
+namespace app {
+
+struct ApplicationConfig {
+    bool dark_mode = true;
+
+    /* [analyzer] -- written back to the user's copy as they change. */
+    int view = 0;               /* view=bars|oct|fall (model::View) */
+    bool slow = false;          /* slow=: 1/3 octaves Slow rather than Fast */
+};
+
+bool load_application_config(const std::string& path,
+                             ApplicationConfig& config,
+                             std::string& error);
+/* One key's new value, for save_config_values(). */
+struct ConfigValue {
+    std::string section;    /* lowercase, without brackets: "analyzer" */
+    std::string key;
+    std::string value;
+};
+
+/* The values written into the file at `path` (made if missing), every
+ * other line kept: what the keys change, in the user's copy. */
+bool save_config_values(const std::string& path,
+                        const std::vector<ConfigValue>& values,
+                        std::string& error);
+
+bool save_application_config(const std::string& path,
+                             const ApplicationConfig& config,
+                             std::string& error);
+
+} // namespace app

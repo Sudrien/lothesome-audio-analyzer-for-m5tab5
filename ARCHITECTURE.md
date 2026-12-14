@@ -1173,6 +1173,98 @@ Without the options it is what it was: main/ alone, and `extract` and
 `compile` leave every file of the firmware byte for byte, which is how
 it was checked, with `make -C test`.
 
+### 0054 -- a CardputerZero app
+
+`cardputerzero/`: the analyzer on M5Stack's CardputerZero (Raspberry Pi
+CM0, aarch64 Linux, 320 x 170, a 46-key keyboard), as an app on
+CardputerZero/template -- by way of Errant Moving Map's app on it (its
+0065 to 0083), whose template-derived parts are taken whole: the CMake
+presets and BSP cross build, LVGL 9.5 on `/dev/fb0` (an SDL simulator on
+a PC), the title bar, the nav bar's words centred over keys 4 to 8, the
+help popup, the toasts, ESC held 3 s to exit, the configuration read from
+/etc and then the user's copy over it (its 0073), the Tab5's i18n with
+LANG choosing the language (its 0069), the scriptable simulator, and the
+tag-versioned package workflow. Nothing in `m5tab5/` changes but 0053's.
+
+**The arithmetic is the Tab5's, unchanged.** `src/engine/analyzer_engine.c`
+drives `main/spectrum.h` and `main/monoring.h` as `analyzer.c` does,
+step for step and named so: `feed()` (stage 0's ring, the four halvings,
+the meter, the readings published), `capture()` (a window once
+`FRAME_HOP` new samples have come), `fft()` on every stage, `render()`'s
+ballistics, `render_oct()`'s Fast/Slow weighting and peak, and
+`waterfall_push()`'s rows by the clock. The FFT is esp-dsp's arithmetic
+-- unnormalised radix-2, in order -- as test/render's stub has it, with
+its twiddles kept. One writer, one reader, as monoring.h asks: the
+capture side calls `ae_feed()`, the drawing side `ae_frame()`, and
+`ae_begin()` (a new source's rate: rings, stages and meter from nothing)
+only with the capture stopped.
+
+**The drawing is redrawn whole.** `src/render/analyzer_draw.c` paints
+the graph into an RGB565 buffer every frame -- the Tab5's delta painting
+and landscape mapping save nothing at 320 x 78 -- with the same row
+colours (`spectrum_row_rg()`), the same 30 dB grid, the inferno map for
+the waterfall, and Errant's 5 x 7 font for the dB and frequency labels.
+The bars are the graph's width, 298 columns; the 1/3 octaves 9 px slots;
+the waterfall a quarter-height strip of bars over ten seconds of rows.
+The screen shows it in an lv_image under two lines of text: the source,
+and the meter (`LAeq -28.5  LAFmax -27.5  LCpeak -14.5  0:00:03`, dashes
+before anything is measured), CLIP in red beside it.
+
+**Capture is miniaudio** (0.11.25, FetchContent), whose ALSA backend is
+opened by dlopen, so the BSP needs no libasound to link and the package
+depends on `libasound2t64 | libasound2`. A worker looks every 2 s: a USB
+capture device -- "USB" in ALSA's name for it, or a `usbid` under its
+`/proc/asound/card*` -- is taken over the default, and one that goes
+gives way to the default again. A USB device that refuses to open is not
+tried again until it has gone from the list, as the Tab5 waits for
+`uac_generation()`. Each device runs at its own rate, mono f32 (miniaudio
+averages two channels), scaled to the 24-bit full scale as the Tab5's
+16-bit sources are.
+
+**The Host/Slave switch** (`src/platform/usb_switch.cpp`): at Host the
+CM0's USB goes to the board's hub, so a hub on a root port -- `N-M` in
+`/sys/bus/usb/devices`, no dot, no colon, `bDeviceClass` 09 -- means
+Host; none means a USB microphone cannot be heard, and the source line
+says *USB off: switch to Host*. No bus at all says nothing. Looked at
+every 2 s on the device; on a PC only with `LOTHESOME_USB_SYSFS`.
+
+**Keys**: 4 BARS, 5 1/3 OCT, 6 FALL (the view shown lit, a new
+`IconButton::set_lit()`), 7 Fast/Slow, 8 day/night; Enter held 3 s
+resets the meter -- a hold, as the Tab5's half-second touch, and the
+linux_input long press the template already has for ESC. The view,
+Fast/Slow and the theme are written to the user's config as they change.
+
+**Not done**: MON, and greying a source's deaf region: the Tab5's 80 Hz
+is its array's, measured; this board's MEMS microphone has not been.
+
+Identity per the template: `lothesome_analyzer` (CMake, app-builder.json),
+`lothesome-analyzer` (the Debian package and its config), Lothesome on
+the screen, and a new icon. `app-builder.json` declares microphone and
+additional_hardware (a USB microphone); its categories and share code
+are left as the template's placeholders, the publisher's to choose.
+26 strings in the six other languages, nine of them Errant's own
+translations; the help popup, the nav words and the source line with
+the switch's warning looked at in the simulator in all seven, and the
+few that did not fit shortened.
+
+*Checked:* `ctest` -- `tools/lothesome_check.c` (a 1 kHz sine at -20 dBFS
+reads -20.0 on LAeq, LAFmax and LCpeak, the 1 kHz band and the tallest
+bar; a reset, CLIP, pink noise flat within 1.7 dB from 50 Hz to 16 kHz
+on Slow, 44.1 kHz's partial band and axis, a sweep's waterfall; also
+built with -Werror and the address and undefined sanitizers),
+`tools/usb_switch_check.cpp` on made-up sysfs trees, and the i18n table
+up to date; the simulator on each signal, view, theme, key and language
+(`tools/screenshots.sh`, the README's pictures); `cmake --workflow
+--preset cp0-cross-package` with ubuntu-24.04's aarch64 GCC 13.3 and
+cmake 4.5.1 makes `lothesome-analyzer_0.1.0_arm64.deb`, which passes
+the template's validator. *Not checked:* a CardputerZero -- the ES8389's
+capture as ALSA's default, a USB microphone through the hub, the switch's
+sysfs as the board has it -- or a real microphone at all. This was built
+where there is no sound card: the miniaudio path has run against ALSA's
+null plugin, as the default and as a device described as USB (taken over
+the default and named), which delivers silence with no clock. The
+workflow has not run on GitHub.
+
 ## The `umode` branch
 
 The analyzer built for a box. It runs in RISC-V user mode, in one block

@@ -76,6 +76,17 @@ new one the same way.
 change to how a level, a band or a bar height is computed goes there,
 with a check in `test/spectrumtest.c`, not into `analyzer.c`.
 
+**`cardputerzero/` is the CardputerZero app** (0054), on
+CardputerZero/template, by way of Errant Moving Map's. It builds
+`main/spectrum.h`, `main/monoring.h`, `main/i18n.c` and `main/inflate.c`
+from here, unchanged: a change to the arithmetic is still a change to
+`main/spectrum.h` with a check in `test/spectrumtest.c`, and the app
+follows. Its own checks are `ctest` in `cardputerzero/` (README,
+Building); its strings go through `tools/i18n.py --src ../cardputerzero/src
+--yml ../cardputerzero/i18n --out ../cardputerzero/src/i18n/i18n_tab.c`.
+Code that needs the board says in its commit message that it was not
+run on one.
+
 **`original/` is the reference, not source.** It is never built and
 never edited.
 

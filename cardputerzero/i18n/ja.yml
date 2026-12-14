@@ -1,0 +1,62 @@
+# ja -- the screen's text. Edit the values; the keys are the
+# English in the source and are rewritten by `extract`.
+# ~ means not translated: the screen shows the key. Then run `compile`
+# and commit cardputerzero/src/i18n/i18n_tab.c with this file:
+#   m5tab5/tools/i18n.py --src cardputerzero/src --yml cardputerzero/i18n --out cardputerzero/src/i18n/i18n_tab.c compile
+# Format: m5tab5/tools/i18n.py's docstring.
+
+ja:
+  singular:
+    # view/widgets/navbar.cpp
+    "1/3 oct": "1/3 oct"
+    # view/widgets/help_popup.cpp
+    "ANALYZER": "アナライザー"
+    # view/widgets/help_popup.cpp
+    "Bars / 1/3 octave / waterfall": "バー / 1/3 オクターブ / 滝表示"
+    # view/widgets/help_popup.cpp
+    "ENTER 3 s": "ENTER 3 秒"
+    # view/widgets/help_popup.cpp
+    "Exit": "終了"
+    # view/widgets/help_popup.cpp
+    "Fast or slow / day or night": "速い・遅い / 昼・夜"
+    # view/widgets/help_popup.cpp
+    "HELP / ESC  Close   PRSC  Screenshot": "HELP / ESC  閉じる   PRSC  スクリーンショット"
+    # view/widgets/help_popup.cpp
+    "HOLD ESC 3 s": "ESC 3 秒長押し"
+    # app/app.cpp
+    "Hold %s to exit": "%s 長押しで終了"
+    # app/app.cpp
+    "Hold %s to reset the meter": "%s 長押しで測定をリセット"
+    # view/widgets/help_popup.cpp
+    "Keyboard help": "キーボードヘルプ"
+    # app/app.cpp
+    "Meter reset": "測定をリセットしました"
+    # view/widgets/help_popup.cpp
+    "Reset the meter": "測定をリセット"
+    # app/app.cpp
+    "Saved to %s": "%s に保存しました"
+    # app/app.cpp
+    "Screenshot failed: %s": "スクリーンショット失敗：%s"
+    # app/analyzer_controller.cpp
+    "USB off: switch to Host": "USB オフ：スイッチを Host に"
+    # view/widgets/navbar.cpp
+    "bars": "バー"
+    # app/analyzer_controller.cpp
+    "built-in mic or headset": "内蔵マイクかヘッドセット"
+    # view/widgets/navbar.cpp
+    "day": "昼"
+    # view/widgets/navbar.cpp
+    "fall": "滝"
+    # view/widgets/navbar.cpp
+    "fast": "速い"
+    # view/widgets/navbar.cpp
+    "night": "夜"
+    # app/analyzer_controller.cpp
+    "no microphone": "マイクなし"
+    # app/analyzer_controller.cpp
+    "no sound from %s": "%s から音が来ない"
+    # view/widgets/navbar.cpp
+    "slow": "遅い"
+    # app/analyzer_controller.cpp
+    "test signal: %s": "テスト信号：%s"
+  plural:

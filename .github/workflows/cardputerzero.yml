@@ -1,0 +1,262 @@
+# SPDX-License-Identifier: MIT
+name: Build the CardputerZero package
+
+# The CardputerZero app (cardputerzero/, 0054) as an arm64 .deb, with the
+# template's own cross build: `cmake --workflow --preset cp0-cross-package`,
+# which downloads the CardputerZero BSP sysroot on first configure. Only
+# a v* tag builds it -- not commits to main or pull requests -- tested,
+# packaged, kept as an artifact and added to that tag's release beside
+# the Tab5 firmware main.yml puts there. A manual run builds any ref, and
+# releases only when asked, as main.yml does.
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      git_ref:
+        description: 'Git tag, branch, or commit to build (e.g. v0.1.0)'
+        required: true
+        default: 'main'
+        type: string
+      release:
+        description: 'Also add the .deb to the release of this tag'
+        required: false
+        default: false
+        type: boolean
+
+# contents: write adds to the release. id-token and attestations sign and
+# store the build provenance.
+permissions:
+  contents: write
+  id-token: write
+  attestations: write
+
+# src: what the package was built and checked with (ARCHITECTURE, 0054):
+# cmake 4.5.1 from PyPI, and ubuntu-24.04's aarch64 GCC 13.3, as Errant
+# Moving Map's workflow, which this is. The template asks for cmake 3.31
+# at least; the runner's own may be either side of that, so it is pinned.
+env:
+  CMAKE_VERSION: '4.5.1'
+
+jobs:
+  # The engine on made-up signals and the USB switch on made-up trees,
+  # on the runner itself, before the cross build: neither needs a
+  # display, keyboard or microphone. Configuring the desktop preset still
+  # finds the simulator's libraries, so they are installed.
+  test:
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: cardputerzero
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.inputs.git_ref || github.ref }}
+
+      - name: Install the build tools and the simulator's libraries
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ninja-build libsdl2-dev libfreetype-dev libpng-dev \
+            libjpeg-dev libfmt-dev zlib1g-dev
+          pip install --user "cmake==$CMAKE_VERSION"
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+
+      # Every program a test runs is built here: ctest does not build them,
+      # and a test whose program is missing fails as Not Run (0014).
+      - name: Test the analyzer and the USB switch
+        run: |
+          cmake --version | head -1
+          cmake --preset linux-x86-64
+          cmake --build --preset linux-x86-64-rel --target lothesome_check usb_switch_check
+          ctest --test-dir build/linux-x86-64 -C Release --output-on-failure
+
+  package:
+    needs: test
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: cardputerzero
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.inputs.git_ref || github.ref }}
+
+      # As main.yml: a manual release must name a tag that exists, or
+      # action-gh-release makes one on the default branch's newest commit.
+      - name: Check that a release is of a tag
+        if: github.event_name == 'workflow_dispatch' && inputs.release
+        env:
+          GIT_REF: ${{ github.event.inputs.git_ref }}
+        run: |
+          if ! git ls-remote --exit-code --tags origin "refs/tags/$GIT_REF" > /dev/null; then
+            echo "::error::'$GIT_REF' is not a tag; a release can only be made from a tag"
+            exit 1
+          fi
+
+      - name: Work out the version string
+        id: ver
+        env:
+          REF_NAME: ${{ github.event.inputs.git_ref || github.ref_name }}
+        run: |
+          echo "ref=$REF_NAME" >> "$GITHUB_OUTPUT"
+          echo "name=${REF_NAME//\//-}" >> "$GITHUB_OUTPUT"
+
+      # The package's version is the tag's, as the firmware's is: v0.2.1
+      # makes 0.2.1, stamped into this checkout's project() and
+      # app-builder.json, which the template's validator holds to agree
+      # with the .deb: lothesome-analyzer_0.2.1_arm64.deb, Debian version
+      # 0.2.1. A suffix, v0.3.0-pre1, is the Debian revision: 0.3.0-pre1,
+      # lothesome-analyzer_0.3.0_pre1_arm64.deb.
+      # Branches and pull requests build with the files' own version.
+      - name: Take the version from the tag
+        id: tag
+        env:
+          EVENT: ${{ github.event_name }}
+          REF_TYPE: ${{ github.ref_type }}
+          REF_NAME: ${{ github.event.inputs.git_ref || github.ref_name }}
+        run: |
+          tag=""
+          if [ "$EVENT" = push ] && [ "$REF_TYPE" = tag ]; then
+            tag="$REF_NAME"
+          elif [ "$EVENT" = workflow_dispatch ] && git ls-remote --exit-code --tags origin "refs/tags/$REF_NAME" > /dev/null; then
+            tag="$REF_NAME"
+          fi
+          if [ -z "$tag" ]; then
+            echo "revision=" >> "$GITHUB_OUTPUT"
+            echo "not a tag: building $(grep -oE 'project\(lothesome_analyzer VERSION [0-9.]+' CMakeLists.txt)"
+            exit 0
+          fi
+          if ! [[ "$tag" =~ ^v([0-9]+\.[0-9]+\.[0-9]+)(-([A-Za-z0-9.]+))?$ ]]; then
+            echo "::error::tag '$tag' is not vX.Y.Z or vX.Y.Z-suffix, so it gives no package version"
+            exit 1
+          fi
+          version="${BASH_REMATCH[1]}"
+          revision="${BASH_REMATCH[3]}"
+          sed -i -E "s/^project\(lothesome_analyzer VERSION [0-9.]+ /project(lothesome_analyzer VERSION $version /" CMakeLists.txt
+          python3 - "$version" <<'PY'
+          import json, sys
+          p = "app-builder.json"
+          j = json.load(open(p, encoding="utf-8"))
+          j["version"] = sys.argv[1]
+          open(p, "w", encoding="utf-8").write(json.dumps(j, indent=2, ensure_ascii=False) + "\n")
+          PY
+          grep -q "^project(lothesome_analyzer VERSION $version " CMakeLists.txt
+          echo "revision=$revision" >> "$GITHUB_OUTPUT"
+          echo "tag $tag: version $version${revision:+, revision $revision}"
+
+      - name: Install the cross compiler
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ninja-build g++-aarch64-linux-gnu
+          pip install --user "cmake==$CMAKE_VERSION"
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+
+      # The BSP sysroot (about 400 MB, from CardputerZero's own releases)
+      # and LVGL are fetched by the first configure; not cached, so every
+      # package is built from what those releases hold now.
+      - name: Build the package
+        env:
+          REVISION: ${{ steps.tag.outputs.revision }}
+        run: |
+          cmake --version | head -1
+          aarch64-linux-gnu-g++ --version | head -1
+          # The revision is a cache variable: set by a first configure, and
+          # kept by the workflow preset's own.
+          cmake --preset cp0-cross -DAPP_DEBIAN_REVISION="$REVISION"
+          cmake --workflow --preset cp0-cross-package
+
+      # The template's own check of app-builder.json against the package
+      # (the cardputerzero-package-release skill), then the file's name
+      # for the steps after.
+      - name: Check the package
+        id: deb
+        run: |
+          deb=$(ls dist/*_arm64.deb)
+          test "$(echo "$deb" | wc -l)" -eq 1
+          cmake -DPACKAGE_FILE="$deb" -P .agents/skills/cardputerzero-package-release/scripts/validate_app_builder.cmake
+          dpkg-deb -f "$deb" Package Version Depends
+          dpkg-deb -c "$deb" | awk '{print $6}' | grep '^./usr/bin/'
+          echo "path=cardputerzero/$deb" >> "$GITHUB_OUTPUT"
+          echo "file=$(basename "$deb")" >> "$GITHUB_OUTPUT"
+
+      # As main.yml: a signed record that this .deb, by its SHA-256, was
+      # built here from this commit:
+      #   gh attestation verify <file> --repo Sudrien/lothesome-audio-analyzer-for-m5tab5
+      # Not on a pull request from a fork, which cannot be given the
+      # permissions.
+      - name: Attest build provenance
+        uses: actions/attest-build-provenance@v2
+        with:
+          subject-path: ${{ steps.deb.outputs.path }}
+
+      - name: Archive the package
+        uses: actions/upload-artifact@v4
+        with:
+          name: lothesome-analyzer-cardputerzero-${{ steps.ver.outputs.name }}
+          path: ${{ steps.deb.outputs.path }}
+          if-no-files-found: error
+
+      # By event, as main.yml. To the same tag's release: whichever of the
+      # two workflows finishes first makes it, the other adds its files.
+      - name: Add to the release
+        if: (github.event_name == 'push' && startsWith(github.ref, 'refs/tags/')) || inputs.release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.ver.outputs.ref }}
+          name: ${{ steps.ver.outputs.ref }}
+          generate_release_notes: true
+          fail_on_unmatched_files: true
+          files: ${{ steps.deb.outputs.path }}
+
+  # The tag's version into main's app-builder.json and CMakeLists.txt, so
+  # the checked-in files say what was released: czdev publish reads the
+  # store listing from app-builder.json, and a local build is numbered as
+  # the release. After the package is built and released, on a plain
+  # vX.Y.Z tag pushed (not a -suffix one, not a manual run), and only if
+  # the tag is on main. A commit to main does not run this workflow
+  # (tags only), so there is no loop.
+  record-version:
+    needs: package
+    if: github.event_name == 'push' && github.ref_type == 'tag'
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Write the version and push it to main
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          if ! [[ "$TAG" =~ ^v([0-9]+\.[0-9]+\.[0-9]+)$ ]]; then
+            echo "$TAG is not a plain vX.Y.Z: main's version left as it is"
+            exit 0
+          fi
+          version="${BASH_REMATCH[1]}"
+          if ! git merge-base --is-ancestor "refs/tags/$TAG" HEAD; then
+            echo "::warning::$TAG is not on main: main's version left as it is"
+            exit 0
+          fi
+          cd cardputerzero
+          sed -i -E "s/^project\(lothesome_analyzer VERSION [0-9.]+ /project(lothesome_analyzer VERSION $version /" CMakeLists.txt
+          python3 - "$version" <<'PY'
+          import json, sys
+          p = "app-builder.json"
+          j = json.load(open(p, encoding="utf-8"))
+          j["version"] = sys.argv[1]
+          open(p, "w", encoding="utf-8").write(json.dumps(j, indent=2, ensure_ascii=False) + "\n")
+          PY
+          if git diff --quiet; then
+            echo "main already says $version"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -q -am "cardputerzero: version $version, from tag $TAG"
+          git push origin HEAD:main
