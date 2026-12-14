@@ -9,6 +9,15 @@ remote's page, by way of Errant Moving Map's (u-lothesome-0013).
     ./tools/i18n.py compile     # i18n/*.yml -> main/i18n_tab.c
     ./tools/i18n.py check       # fails if either step would change a file
 
+Another program's strings, with the same seven languages, main/i18n.h
+and main/i18n.c (0054, the CardputerZero app):
+
+    ./tools/i18n.py --src ../cardputerzero/src --yml ../cardputerzero/i18n \
+        --out ../cardputerzero/src/i18n/i18n_tab.c compile
+
+--src may be given more than once and is searched through, .c, .h, .cpp
+and .hpp; without it, main/ alone, as always. Errant Moving Map's 0069.
+
 THE MARKERS (main/i18n.h):
 
     _("settings")               translated where it is used
@@ -75,6 +84,23 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SRC_DIR = os.path.join(ROOT, "main")
 YML_DIR = os.path.join(ROOT, "i18n")
 OUT_C = os.path.join(SRC_DIR, "i18n_tab.c")
+SRC_DIRS = [SRC_DIR]                # --src; main() replaces these three
+
+
+def _sources():
+    """(path, name) of every source file to scan, in a fixed order. The
+    name is the path under its --src: for main/, the bare file name, as
+    the YAML has always given it."""
+    out = []
+    for top in SRC_DIRS:
+        for d, subdirs, files in os.walk(top):
+            subdirs.sort()
+            for f in sorted(files):
+                if not f.endswith((".c", ".h", ".cpp", ".hpp")) or f in ("i18n_tab.c", "i18n.h"):
+                    continue
+                path = os.path.join(d, f)
+                out.append((path, os.path.relpath(path, top).replace(os.sep, "/")))
+    return out
 
 # Order is the i18n_lang_t order in main/i18n.h (Defeatist's), and
 # index 0 is the fallback. Adding a locale is a line here, an enum entry there, and a
@@ -155,10 +181,7 @@ def scan_sources():
     whose argument is not a literal: the extractor cannot see it, so it
     would silently never be translated."""
     singular, plural, bad, same = {}, {}, [], {}
-    for name in sorted(os.listdir(SRC_DIR)):
-        if not name.endswith((".c", ".h")) or name in ("i18n_tab.c", "i18n.h"):
-            continue
-        path = os.path.join(SRC_DIR, name)
+    for path, name in _sources():
         with open(path, encoding="utf-8") as f:
             text = _strip_comments(f.read())
         found = set()
@@ -286,8 +309,30 @@ HEADER = """\
 """
 
 
+# Another tree's YAML (--src/--yml/--out) says its own command.
+HEADER_OTHER = """\
+# {locale} -- the screen's text. Edit the values; the keys are the
+# English in the source and are rewritten by `extract`.
+# ~ means not translated: the screen shows the key. Then run `compile`
+# and commit {out} with this file:
+#   {cmd}
+# Format: m5tab5/tools/i18n.py's docstring.
+"""
+
+
+def _header(locale):
+    if SRC_DIRS == [SRC_DIR] and YML_DIR == os.path.join(ROOT, "i18n") \
+            and OUT_C == os.path.join(SRC_DIR, "i18n_tab.c"):
+        return HEADER.format(locale=locale)
+    top = os.path.dirname(ROOT)
+    rel = lambda p: os.path.relpath(p, top).replace(os.sep, "/")
+    cmd = ("m5tab5/tools/i18n.py " + " ".join(f"--src {rel(d)}" for d in SRC_DIRS)
+           + f" --yml {rel(YML_DIR)} --out {rel(OUT_C)} compile")
+    return HEADER_OTHER.format(locale=locale, out=rel(OUT_C), cmd=cmd)
+
+
 def write_yml(path, locale, sing, plur, where_s, where_p):
-    out = [HEADER.format(locale=locale), f"{locale}:", "  singular:"]
+    out = [_header(locale), f"{locale}:", "  singular:"]
     for k in sorted(sing):
         if k in where_s:
             out.append(f"    # {', '.join(where_s[k][:3])}")
@@ -530,7 +575,7 @@ def cmd_compile(args):
     if not _same_table(old, text, raw):         # else leave the bytes be
         with open(OUT_C, "w", encoding="utf-8") as f:
             f.write(text)
-    print("i18n: wrote main/i18n_tab.c; " + "; ".join(report))
+    print(f"i18n: wrote {os.path.relpath(OUT_C, ROOT)}; " + "; ".join(report))
 
 
 def cmd_check(args):
@@ -542,12 +587,15 @@ def cmd_check(args):
     text, report, raw = build_c()
     old = open(OUT_C, encoding="utf-8").read() if os.path.exists(OUT_C) else None
     if text != old and not _same_table(old, text, raw):
-        sys.exit("i18n: main/i18n_tab.c is out of date (run compile)")
+        sys.exit(f"i18n: {os.path.relpath(OUT_C, ROOT)} is out of date (run compile)")
     print("i18n: up to date; " + "; ".join(report))
 
 
 def main():
     p = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
+    p.add_argument("--src", action="append", help="a source tree to scan (repeatable; default main/)")
+    p.add_argument("--yml", help="the YAML directory (default i18n/)")
+    p.add_argument("--out", help="the generated table (default main/i18n_tab.c)")
     sub = p.add_subparsers(dest="cmd", required=True)
     e = sub.add_parser("extract")
     e.add_argument("--prune", action="store_true",
@@ -555,6 +603,13 @@ def main():
     sub.add_parser("compile")
     sub.add_parser("check")
     args = p.parse_args()
+    global SRC_DIRS, YML_DIR, OUT_C
+    if args.src:
+        SRC_DIRS = [os.path.abspath(d) for d in args.src]
+    if args.yml:
+        YML_DIR = os.path.abspath(args.yml)
+    if args.out:
+        OUT_C = os.path.abspath(args.out)
     {"extract": cmd_extract, "compile": cmd_compile, "check": cmd_check}[args.cmd](args)
 
 

@@ -1160,6 +1160,19 @@ compiled with ESP-IDF 6.1.1's compiler and component flags against
 feckless-libs 9023's headers. *Not checked:* `idf.py build` (the registry
 is not reachable here, and v0.13.0 is not tagged yet); a board.
 
+### 0053 -- i18n.py for another program's strings
+
+`tools/i18n.py` takes `--src` (repeatable), `--yml` and `--out`, so a
+program other than the firmware -- the CardputerZero app, 0054 -- keeps
+its own strings in the same seven languages, through the same
+`main/i18n.h` and `main/i18n.c`. A source tree is walked for .c, .h,
+.cpp and .hpp; its YAML header names the command that compiles it.
+Errant Moving Map's 0069, the same lines.
+
+Without the options it is what it was: main/ alone, and `extract` and
+`compile` leave every file of the firmware byte for byte, which is how
+it was checked, with `make -C test`.
+
 ## The `umode` branch
 
 The analyzer built for a box. It runs in RISC-V user mode, in one block
