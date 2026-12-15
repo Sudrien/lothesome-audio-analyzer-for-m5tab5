@@ -30,6 +30,10 @@
 #include <vector>
 #include <cstdio>
 
+#include <poll.h>
+#include <sys/inotify.h>
+#include <unistd.h>
+
 namespace platform {
 namespace {
 
@@ -198,6 +202,23 @@ struct AudioCapture::Impl {
         }
     }
 
+    /* 0064: PGAL Select as the open input wants it, looked at every
+     * pass. On a board, with the built-in microphone open, a headset
+     * plugged in was heard: something -- the driver, on the jack's
+     * event, is the guess -- had moved PGAL to the jack. Put back, and
+     * said, so the log tells who. */
+    void keep_codec_mic(SourceKind k) {
+        if (!pgal || (k != SourceKind::Builtin && k != SourceKind::Mic)) {
+            return;
+        }
+        const char* item = k == SourceKind::Mic ? kJackItem : kBuiltinItem;
+        const std::string now = pgal->get();
+        if (!now.empty() && now != item) {
+            LOG_WARN("audio: {} '{}' is '{}', set elsewhere; back to '{}'", pgal->card(), kPgaL, now, item);
+            pgal->set(item);
+        }
+    }
+
     void restore_codec() {
         if (pgal && !pgal_found.empty() && pgal->get() != pgal_found && pgal->set(pgal_found)) {
             LOG_INFO("audio: {} '{}' back to '{}'", pgal->card(), kPgaL, pgal_found);
@@ -295,6 +316,7 @@ void AudioCapture::run() {
     m.context_ok = true;
     LOG_INFO("audio: backend {}", ma_get_backend_name(m.context.backend));
 
+    std::thread watcher = std::thread([this] { watch_devices(); });
     std::string current;        /* the open input's key; "" none */
     uint64_t frames_seen = 0;   /* frames_ when last looked at */
     auto progressed = std::chrono::steady_clock::now();     /* when it last moved */
@@ -368,12 +390,14 @@ void AudioCapture::run() {
         }
 
         /* What should be open: the choice, else the first USB card, else a
-         * Bluetooth headset, else the board's microphone or the default --
-         * one someone plugged in or paired before the one always there.
-         * The jack's microphone only by key 6: headphones without one
-         * would be silence. */
+         * Bluetooth headset, else the jack's microphone while something is
+         * plugged in, else the board's microphone or the default -- one
+         * someone plugged in or paired before the one always there. The
+         * jack's as the Tab5 has it (0064): plain headphones give an
+         * empty spectrum, named for the jack, which is the honest answer;
+         * key 6 has the built-in one. */
         int want = chosen.empty() ? -1 : find(chosen);
-        for (const SourceKind kind : {SourceKind::Usb, SourceKind::Bluetooth}) {
+        for (const SourceKind kind : {SourceKind::Usb, SourceKind::Bluetooth, SourceKind::Mic}) {
             for (size_t i = 0; want < 0 && i < inputs.size(); ++i) {
                 if (inputs[i].kind == kind) {
                     want = static_cast<int>(i);
@@ -428,6 +452,9 @@ void AudioCapture::run() {
             }
             changed = true;
         }
+        if (m.device_open) {
+            m.keep_codec_mic(m.kind);
+        }
         const int n_inputs = static_cast<int>(inputs.size());
         {
             std::lock_guard<std::mutex> lock(mutex_);
@@ -443,12 +470,62 @@ void AudioCapture::run() {
         std::unique_lock<std::mutex> lock(wake_mutex_);
         const bool jack_was = jack_in_;
         wake_.wait_for(lock, kPoll, [this, jack_was] {
-            return stop_.load() || next_requested_.load() || jack_in_.load() != jack_was;
+            return stop_.load() || next_requested_.load() || jack_in_.load() != jack_was ||
+                   devices_changed_.exchange(false);
         });
+    }
+    if (watcher.joinable()) {
+        watcher.join();
     }
     m.close();
     m.restore_codec();
     ma_context_uninit(&m.context);
+}
+
+/* 0064: /dev/snd watched, so a card unplugged or plugged in is acted on
+ * at once rather than at the next kPoll. Its nodes come and go a few at a
+ * time; a card plugged in is opened only once udev has had a second to
+ * give its nodes their group, or it would be refused until unplugged.
+ * LOTHESOME_SND_DIR watches another directory (tools/unplug-test.sh).
+ * Bluetooth's sources have no node there, and keep the poll. */
+void AudioCapture::watch_devices() {
+    const char* env = std::getenv("LOTHESOME_SND_DIR");
+    const std::string dir = env && *env ? env : "/dev/snd";
+    const int fd = inotify_init1(IN_NONBLOCK | IN_CLOEXEC);
+    if (fd < 0 || inotify_add_watch(fd, dir.c_str(), IN_CREATE | IN_DELETE) < 0) {
+        LOG_INFO("audio: {} not watched; looked at every {} s", dir,
+                 std::chrono::duration_cast<std::chrono::seconds>(kPoll).count());
+        if (fd >= 0) {
+            ::close(fd);
+        }
+        return;
+    }
+    alignas(inotify_event) char buf[4096];
+    while (!stop_) {
+        pollfd p{fd, POLLIN, 0};
+        if (poll(&p, 1, 250) <= 0) {
+            continue;
+        }
+        bool created = false;
+        /* the burst: read until it has been quiet for 100 ms */
+        do {
+            for (ssize_t n; (n = read(fd, buf, sizeof buf)) > 0;) {
+                for (char* at = buf; at < buf + n;) {
+                    const auto* e = reinterpret_cast<const inotify_event*>(at);
+                    created = created || (e->mask & IN_CREATE);
+                    at += sizeof(inotify_event) + e->len;
+                }
+            }
+        } while (!stop_ && poll(&p, 1, 100) > 0);
+        if (created) {
+            for (int i = 0; i < 10 && !stop_; i++) {
+                std::this_thread::sleep_for(std::chrono::milliseconds(100));
+            }
+        }
+        devices_changed_ = true;
+        wake_.notify_all();
+    }
+    ::close(fd);
 }
 
 void AudioCapture::set_jack(bool in) {

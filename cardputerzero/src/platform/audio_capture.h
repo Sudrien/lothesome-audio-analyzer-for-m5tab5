@@ -7,9 +7,10 @@
  * The Tab5's order -- USB, then what is built in -- as analyzer.c's
  * capture_task() keeps it, here by miniaudio (which reaches ALSA through
  * dlopen, so nothing in the BSP links against it). A worker looks every
- * two seconds: a USB microphone that appears is taken, one that goes
- * away gives way to the default again -- unless key 6 has chosen an
- * input, which holds until that input goes away (0060).
+ * two seconds, and at once when /dev/snd changes (0064): a USB
+ * microphone that appears is taken, one that goes away gives way to the
+ * next -- unless key 6 has chosen an input, which holds until that input
+ * goes away (0060).
  *
  * Every chunk goes to ae_feed() as mono at 24-bit scale. A source change
  * stops the old device before ae_begin() and starts the new one after,
@@ -79,6 +80,7 @@ public:
 private:
     void run();
     void run_signal();
+    void watch_devices();       /* 0064: /dev/snd, for cards coming and going */
 
     ae_t* engine_;
     std::string signal_;
@@ -89,6 +91,7 @@ private:
     std::atomic<bool> stop_{false};
     std::atomic<bool> next_requested_{false};
     std::atomic<bool> jack_in_{false};
+    std::atomic<bool> devices_changed_{false};
     std::mutex wake_mutex_;
     std::condition_variable wake_;
     std::thread worker_;

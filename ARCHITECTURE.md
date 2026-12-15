@@ -1553,6 +1553,55 @@ and PulseAudio or PipeWire, whose backend in miniaudio is another path.
 `app-builder.json`; the facts against the code (`analyzer.c`'s tasks,
 stages and `render()`; the app's capture). Nothing else changes.
 
+### 0064 -- the jack's microphone first, PGAL kept, cards watched
+
+From a board, after 0063: the Host/Slave warning works; unplugging a USB
+microphone works, after a delay; with an analog headset in and the
+built-in microphone shown, the headset's microphone -- its inline
+control -- was what was heard.
+
+The schematic (V0.6.1, page 9) has no switch on the MEMS microphone's
+path: U29's OUT to ES_MIC1_P through R140 (0R) and C125, to LIN1. The
+jack's microphone reaches only ES_MIC2, through U32. So `Line 1P` cannot
+hear the headset, and what was heard means `PGAL Select` had been moved
+to `Line 2P` while the app had the built-in microphone open -- by the
+driver on the jack's event, is the guess; the app set PGAL only when it
+opened an input, so a later change stood. Not confirmed: the log now
+says.
+
+- **PGAL kept** (`keep_codec_mic()`): each pass of the worker, with the
+  codec open, PGAL is compared with the input's item, and if anything
+  else has moved it, set back with a warning naming what it was.
+- **The jack's microphone first**, after USB and Bluetooth and before
+  the built-in one, while something is plugged in: the Tab5's order,
+  and its answer to plain headphones -- an empty spectrum named for the
+  jack. 0061 offered it only by key 6, which is what had the line say
+  *built-in mic* with a headset in. Key 6 still has the built-in one,
+  and the choice holds while the plug stays.
+- **Cards watched** (`watch_devices()`): inotify on `/dev/snd`, so a
+  card's nodes going or coming wake the worker at once instead of at the
+  next 2 s look. A burst is read until it has been quiet 100 ms; nodes
+  created wait a further second, for udev to give them their group --
+  opened sooner, a card would be refused, and not tried again until
+  unplugged. `LOTHESOME_SND_DIR` watches another directory. Bluetooth
+  has no nodes there and keeps the poll. A card dead but still listed
+  is still the stall check's, about five seconds.
+
+`tools/unplug-test.sh` now removes the fake card's nodes from a made-up
+`/dev/snd` too, and fails unless the move to the codec comes within a
+second (`stdbuf -oL`, so the log is not held back): 118 ms here, where
+it was up to 2 s.
+
+The built-in microphone's low end is still not greyed: LinkMems's
+datasheet for the LMA3729T381-OY3S gives its response only as a curve,
+an image, which could not be read here.
+
+*Checked:* the unplug test; `LOTHESOME_JACK=in` opening `codec:mic` at
+start, key 6 then the built-in one, `=out` the built-in one; key 6's
+four pictures as before; ctest. *Not checked:* a CardputerZero -- that
+the driver is what moves PGAL, the warning when it does, and udev's
+second being long enough.
+
 ## The `umode` branch
 
 The analyzer built for a box. It runs in RISC-V user mode, in one block

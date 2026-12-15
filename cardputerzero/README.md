@@ -22,9 +22,11 @@ CardputerZero Store's title line. The arithmetic is the Tab5 firmware's own, fro
 built unchanged: `main/spectrum.h` and `main/monoring.h`, which
 `make -C m5tab5/test` checks.
 
-**It runs on a CardputerZero.** Not yet checked on one: the jack's
-microphone, the built-in microphone's low end, a USB microphone
-unplugged since 0062's fix, and the Host/Slave warning.
+**It runs on a CardputerZero**, with the Host/Slave warning, and a USB
+microphone unplugged giving way to the next (0062). Not yet checked on
+one: the jack's microphone as 0064 chooses it, and the built-in
+microphone's low end, which is not greyed yet: its datasheet's curve
+has still to be read.
 
 ## What it does
 
@@ -67,19 +69,23 @@ one, takes the next:
    Host*.
 2. **bt -- a Bluetooth headset's microphone**, through BlueZ: a
    PulseAudio or PipeWire source, or bluez-alsa's.
-3. **built-in -- the board's MEMS microphone**, through the ES8389.
-4. **mic -- the jack's microphone**, through the ES8389, offered only
-   while something is in the 3.5 mm jack, and only by key 6: headphones
-   without a microphone would give silence.
+3. **mic -- the jack's microphone**, through the ES8389, while
+   something is in the 3.5 mm jack. As on the Tab5, the jack senses a
+   plug, not a microphone, so plain headphones give an empty spectrum;
+   key 6 has the built-in one.
+4. **built-in -- the board's MEMS microphone**, through the ES8389.
 
 Built-in and mic are one codec: key 6 sets its `PGAL Select` to `Line
-1P` or `Line 2P`, and puts it back as found when the app exits. Only
+1P` or `Line 2P`, sets it back if anything else moves it (the log
+says so), and puts it back as found when the app exits. Only
 the codec's left channel is used; its right is on a grounded input.
 Setting it needs the `audio` group, and seeing the jack the `input`
 group (`sudo usermod -aG audio,input $USER`, then log in again).
 
-Inputs are looked for every two seconds, so plugging one in, pairing
-one, or taking one away is picked up. A choice made with key 6 holds
+Inputs are looked for every two seconds, and at once when a sound card
+comes or goes, so plugging one in, pairing one, or taking one away is
+picked up: an unplugged USB microphone gives way in a fraction of a
+second, one plugged in after a second, while udev sets it up. A choice made with key 6 holds
 until that input goes away. An input that gives nothing for a second
 and a half is opened again, or, if that fails, given up for the next.
 
