@@ -24,9 +24,7 @@ built unchanged: `main/spectrum.h` and `main/monoring.h`, which
 
 **It runs on a CardputerZero**, with the Host/Slave warning, and a USB
 microphone unplugged giving way to the next (0062). Not yet checked on
-one: the jack's microphone as 0064 chooses it, and the built-in
-microphone's low end, which is not greyed yet: its datasheet's curve
-has still to be read.
+one: the jack's microphone as 0064 chooses it.
 
 ## What it does
 
@@ -52,9 +50,15 @@ has still to be read.
 
 Levels are dB relative to a full-scale sine, not dB SPL, as on the Tab5.
 
-Not yet: MON (monitoring on headphones), and a source's deaf region
-greyed: the Tab5 knows its microphones go deaf under 80 Hz; this board's
-MEMS microphone has not been measured.
+Not yet: MON (monitoring on headphones).
+
+Nothing is greyed as deaf, as the Tab5 greys under 80 Hz: the built-in
+microphone, LinkMems's LMA3729T381-OY3S, is flat to 20 Hz -- its
+datasheet's limits are +1/-2 dB at 20 Hz and +/-1 dB from 50 Hz to
+1 kHz. Its error is at the top: it rises from about 2 kHz, +2 to +8 dB
+at 10 kHz, and the datasheet stops there, so read the built-in
+microphone's top octave as high, and anything over 10 kHz as
+unspecified.
 
 ## Sources
 

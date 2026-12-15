@@ -1602,6 +1602,30 @@ four pictures as before; ctest. *Not checked:* a CardputerZero -- that
 the driver is what moves PGAL, the warning when it does, and udev's
 second being long enough.
 
+### 0065 -- the built-in microphone's response, from its datasheet
+
+On a board the low end of the graph moved with the built-in microphone,
+so the question was whether to grey a deaf region as the Tab5 does
+below 80 Hz (0013, 0033). LinkMems's datasheet for the LMA3729T381-OY3S
+(M141, version 1.1, 17/05/2024), section 3.1, gives the response as a
+curve with limits, 0 dB = 1 V/Pa, 20 Hz to 10 kHz:
+
+- +1/-2 dB at 20 Hz, +/-1 dB from 50 Hz to 1 kHz;
+- from about 2 kHz rising: +2/-1 dB near 2 kHz, +3/-1 dB at 5 kHz, and
+  +8/+2 dB at 10 kHz;
+- nothing above 10 kHz.
+
+So there is no deaf region to grey: the microphone hears down to 20 Hz,
+and the board's 1 uF coupling (C125, to LIN1) into the ES8389 has not
+been seen to cut it -- what moved on the board is that. Nothing in the
+code changes; the README says how to read the top octave instead. A
+mark over 10 kHz, as the Tab5's grey band, is possible later, but the
+Tab5 greys only what a source cannot hear, which this is not.
+
+*Checked:* the datasheet's page 4, read from the PDF. *Not checked:*
+the response through the board -- its port, the case, C125 and the
+codec's own high-pass filter -- which only a measurement would give.
+
 ## The `umode` branch
 
 The analyzer built for a box. It runs in RISC-V user mode, in one block
