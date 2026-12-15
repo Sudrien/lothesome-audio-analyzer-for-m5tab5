@@ -78,7 +78,8 @@ the codec's left channel is used; its right is on a grounded input.
 
 Inputs are looked for every two seconds, so plugging one in, pairing
 one, or taking one away is picked up. A choice made with key 6 holds
-until that input goes away.
+until that input goes away. An input that gives nothing for a second
+and a half is opened again, or, if that fails, given up for the next.
 
 Each source's own sample rate is used; the line shows it when it is not
 48 kHz. A stereo source is averaged to mono, as the Tab5's array is.
@@ -201,6 +202,7 @@ cmake --preset linux-x86-64                 # or darwin-arm64, ...
 cmake --build --preset linux-x86-64-dbg
 ctest --test-dir build/linux-x86-64 -C Debug  # the engine, the USB switch, the translations
 LOTHESOME_SIGNAL=chord ./build/linux-x86-64/Debug/lothesome_analyzer
+tools/unplug-test.sh                          # a USB microphone pulled out (needs libasound2-dev)
 
 cmake --workflow --preset cp0-cross-package   # dist/lothesome-analyzer_0.1.0_arm64.deb
 REMOTE_USER=<user> REMOTE_HOST=<device-ip> ./deploy.sh

@@ -38,6 +38,12 @@ namespace {
  * enumerating ALSA's devices costs more than asking a register. */
 constexpr auto kPoll = std::chrono::seconds(2);
 
+/* src: chosen (0062). An open device that has given nothing for this long
+ * is taken for gone and opened again, or given up: an unplugged card can
+ * stay "started" in miniaudio while no frame comes. A period is 10 ms or
+ * so; a device just opened gets the same grace. */
+constexpr auto kStall = std::chrono::milliseconds(1500);
+
 /* src: analyzer.c CAPTURE_CHUNK, the signal's chunk: 2.5 ms at 48 kHz. */
 constexpr size_t kChunk = 120;
 
@@ -165,7 +171,13 @@ struct AudioCapture::Impl {
 
     void close() {
         if (device_open) {
-            ma_device_uninit(&device);  /* stops it: the callback has returned */
+            /* Stopped first (0062): miniaudio 0.11.25's uninit no longer
+             * stops a device, only joins its thread, and that thread, its
+             * ALSA card unplugged, loops in poll() on POLLERR without end
+             * (ma_device_wait__alsa). Stopping writes its wakeup eventfd,
+             * which ends the loop; then the callback has returned. */
+            ma_device_stop(&device);
+            ma_device_uninit(&device);
             device_open = false;
         }
         id.clear();
@@ -284,6 +296,8 @@ void AudioCapture::run() {
     LOG_INFO("audio: backend {}", ma_get_backend_name(m.context.backend));
 
     std::string current;        /* the open input's key; "" none */
+    uint64_t frames_seen = 0;   /* frames_ when last looked at */
+    auto progressed = std::chrono::steady_clock::now();     /* when it last moved */
     std::string chosen;         /* key 6's choice; "" automatic */
     while (!stop_) {
         ma_device_info* captures = nullptr;
@@ -370,7 +384,18 @@ void AudioCapture::run() {
             want = 0;
         }
 
-        const bool stopped = m.device_open && ma_device_get_state(&m.device) != ma_device_state_started;
+        const auto now = std::chrono::steady_clock::now();
+        const uint64_t frames = frames_.load(std::memory_order_relaxed);
+        if (frames != frames_seen) {
+            frames_seen = frames;
+            progressed = now;
+        }
+        const bool stalled = m.device_open && now - progressed > kStall;
+        if (stalled) {
+            LOG_WARN("audio: {} gave nothing for {} ms", current,
+                     std::chrono::duration_cast<std::chrono::milliseconds>(now - progressed).count());
+        }
+        const bool stopped = m.device_open && (stalled || ma_device_get_state(&m.device) != ma_device_state_started);
         SourceInfo next;
         bool changed = false;
         if (want < 0) {
@@ -386,6 +411,7 @@ void AudioCapture::run() {
                 LOG_INFO("audio: from {} to {}", current, c.key);
             }
             m.close();
+            progressed = std::chrono::steady_clock::now();
             if (m.open(c.device, c.kind, next)) {
                 LOG_INFO("audio: {} \"{}\" ({}), {} Hz", c.key, next.name.empty() ? "default" : next.name,
                          c.device ? id_of(*c.device) : "default", next.rate);

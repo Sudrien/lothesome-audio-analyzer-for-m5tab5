@@ -1468,6 +1468,41 @@ opened in stereo. *Not checked:* a CardputerZero -- the control's write,
 the jack's microphone through LIN2, the 6 dB, and that putting PGAL back
 leaves other apps as they were.
 
+### 0062 -- a USB microphone unplugged: no more hang
+
+Pulling a USB microphone out while it was in use left the app stuck on
+it, and stuck again on exit. Reproduced off the board with a fake ALSA
+card (`tools/unplug/fakeusb.c`) that, once "unplugged", does what the
+kernel does for a disconnected card (`snd_disconnect_poll`): poll returns
+at once with POLLERR|POLLNVAL, reads give -ENODEV. A stack trace showed:
+
+- miniaudio's capture thread in `ma_device_wait__alsa`, which loops on
+  poll() until POLLIN, and on POLLERR alone only logs -- so it spins,
+  and the device stays "started";
+- the worker, having seen the card leave the device list, in
+  `ma_device_uninit`, which since 0.11.x no longer stops the device
+  first (the `#if 0` in it, "no longer explicitly stopping") and only
+  joins that thread. It never returns. Unchanged in 0.11.26.
+
+So `Impl::close()` calls `ma_device_stop()` before `ma_device_uninit()`:
+stopping writes the device's wakeup eventfd, which the poll loop does
+check, and the thread leaves.
+
+And a stall check: an open device whose frame count has not moved for
+1.5 s (`kStall`, chosen) is taken as stopped, so opened again, or, if
+that is refused, given up for the next input -- for a card that is dead
+but still listed, which the device list alone would not catch. Between
+the unplug and the worker's next look (up to `kPoll`, 2 s) miniaudio's
+thread still spins one core.
+
+`tools/unplug-test.sh` runs both cases: the card gone from the list, and
+still in it. Against 0061 it fails ("hung, still running after
+SIGTERM"); with this, both move to the codec and the app exits.
+
+*Checked:* that test; key 6 round all four inputs with the fake card
+live; ctest. *Not checked:* a CardputerZero, a real dongle unplugged --
+and PulseAudio or PipeWire, whose backend in miniaudio is another path.
+
 ## The `umode` branch
 
 The analyzer built for a box. It runs in RISC-V user mode, in one block
