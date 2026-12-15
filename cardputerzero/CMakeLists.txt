@@ -574,6 +574,7 @@ target_include_directories(${PROJECT_NAME}_view
         ${CMAKE_CURRENT_SOURCE_DIR}/src/view
         ${CMAKE_CURRENT_SOURCE_DIR}/src/view/screens
         ${CMAKE_CURRENT_SOURCE_DIR}/src/view/widgets
+        ${CMAKE_CURRENT_SOURCE_DIR}/src/view/widgets/store_assets
         ${CMAKE_CURRENT_SOURCE_DIR}/src/app
         ${CMAKE_CURRENT_SOURCE_DIR}/src/reactive
         ${CMAKE_CURRENT_SOURCE_DIR}/src/viewmodel

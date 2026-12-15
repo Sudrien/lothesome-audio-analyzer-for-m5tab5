@@ -15,6 +15,7 @@
 #include "asset_manager.h"
 #include "bindings.h"
 #include "device_status.h"
+#include "store_status_assets.h"
 #include "theme.h"
 #include "ui_const.h"
 
@@ -23,46 +24,35 @@ namespace {
 
 constexpr uint32_t kDeviceRefreshTicks = 5;
 
-const char* wifi_icon(int32_t strength_percent, bool connected) {
-    if (!connected || strength_percent < 0) {
-        return ICON_WIFI_NONE;
-    }
-    if (strength_percent < 35) {
-        return ICON_WIFI_LOW;
-    }
-    if (strength_percent < 70) {
-        return ICON_WIFI_MEDIUM;
-    }
-    return ICON_WIFI_HIGH;
-}
+/* src: CardputerZero/launcher ext_components/cp0_lvgl/src/ui_app_page.cpp
+ * (ca86b12), the Store's top bar: its height, padding and gaps, the
+ * title's gold, the Wi-Fi bars and their thresholds, and the battery's
+ * charging and low colours. */
+constexpr int kBarHeight = 20;
+constexpr uint32_t kTitleGold = 0xCCAA00;
+constexpr uint32_t kWifiOn = 0x33CC33;
+constexpr uint32_t kWifiOff = 0x4D4D4D;
+constexpr uint32_t kCharging = 0xFFF2A8;
+constexpr std::array<int, 4> kWifiHeights = {6, 9, 12, 15};
+constexpr std::array<int, 4> kWifiThresholds = {1, 30, 60, 80};
+constexpr int kLowBattery = 3;    /* below this, the battery blinks */
 
-const char* battery_icon(int32_t capacity_percent, bool charging) {
-    if (charging) {
-        return ICON_BAT_CHARGING;
-    }
-    if (capacity_percent >= 95) {
-        return ICON_BAT_FULL;
-    }
-    if (capacity_percent >= 70) {
-        return ICON_BAT_HIGH;
-    }
-    if (capacity_percent >= 35) {
-        return ICON_BAT_MEDIUM;
-    }
-    if (capacity_percent >= 10) {
-        return ICON_BAT_LOW;
-    }
-    return ICON_BAT_EMPTY;
-}
+static_assert(kBarHeight == view::kTitleBarHeight, "theme.h's title bar is the Store's 20 px");
 
-void configure_label(lv_obj_t* label,
-                     lv_subject_t* dark_mode_subject,
-                     const lv_font_t* font,
-                     int32_t width) {
-    lv_obj_set_width(label, width);
-    lv_obj_set_style_text_font(label, font, 0);
-    lv_obj_set_style_text_align(label, LV_TEXT_ALIGN_CENTER, 0);
-    reactive::bind_theme(label, dark_mode_subject, reactive::ThemeRole::Text);
+/* A coloured tab under a centred white label, as the Store's time and
+ * battery components. */
+lv_obj_t* status_tab(lv_obj_t* parent, const lv_image_dsc_t* background, int width, lv_obj_t** label) {
+    auto* tab = lv_obj_create(parent);
+    lv_obj_remove_style_all(tab);
+    lv_obj_set_size(tab, width, kBarHeight);
+    lv_obj_set_style_bg_image_src(tab, background, 0);
+    lv_obj_clear_flag(tab, LV_OBJ_FLAG_SCROLLABLE);
+    *label = lv_label_create(tab);
+    lv_obj_center(*label);
+    lv_obj_set_style_text_color(*label, lv_color_hex(0xFFFFFF), 0);
+    lv_obj_set_style_text_font(*label, &lv_font_montserrat_14, 0);
+    lv_label_set_text(*label, "--");
+    return tab;
 }
 
 void set_visible(lv_obj_t* obj, bool visible) {
@@ -84,13 +74,12 @@ TitleBar::~TitleBar() {
         lv_observer_remove(page_observer_);
         page_observer_ = nullptr;
     }
-    if (editing_observer_) {
-        lv_observer_remove(editing_observer_);
-        editing_observer_ = nullptr;
-    }
     if (refresh_timer_) {
         lv_timer_delete(refresh_timer_);
         refresh_timer_ = nullptr;
+    }
+    if (battery_tab_) {
+        lv_anim_delete(battery_tab_, blink_cb);
     }
 }
 
@@ -99,71 +88,67 @@ void TitleBar::build() {
         return;
     }
 
+    /* Black in both themes, as the Store's screen is under its bar. */
     core_obj_ = lv_obj_create(parent_);
     lv_obj_remove_style_all(core_obj_);
-    lv_obj_set_size(core_obj_, LV_PCT(100), kTitleBarHeight);
+    lv_obj_set_size(core_obj_, LV_PCT(100), kBarHeight);
     lv_obj_align(core_obj_, LV_ALIGN_TOP_MID, 0, 0);
+    lv_obj_set_style_bg_color(core_obj_, lv_color_hex(0x000000), 0);
+    lv_obj_set_style_bg_opa(core_obj_, LV_OPA_COVER, 0);
+    lv_obj_set_flex_flow(core_obj_, LV_FLEX_FLOW_ROW);
+    lv_obj_set_flex_align(core_obj_, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
+    lv_obj_set_style_pad_hor(core_obj_, 5, 0);
+    lv_obj_set_style_pad_column(core_obj_, 4, 0);
     lv_obj_clear_flag(core_obj_, LV_OBJ_FLAG_SCROLLABLE);
-    reactive::bind_theme(core_obj_, view_model_.dark_mode_subject(), reactive::ThemeRole::Bar);
 
     /* The title, and after it the arrows that do something on this page
-     * without Fn (refresh_arrows()), in the 142 px left of the status. */
+     * without Fn (refresh_arrows()): all the room the status leaves. */
     auto* left = lv_obj_create(core_obj_);
     lv_obj_remove_style_all(left);
-    lv_obj_set_size(left, 142, LV_PCT(100));
-    lv_obj_align(left, LV_ALIGN_LEFT_MID, 8, 0);
+    lv_obj_set_height(left, kBarHeight);
+    lv_obj_set_width(left, 0);
+    lv_obj_set_flex_grow(left, 1);
     lv_obj_set_flex_flow(left, LV_FLEX_FLOW_ROW);
     lv_obj_set_flex_align(left, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
     lv_obj_set_style_pad_column(left, 6, 0);
     lv_obj_clear_flag(left, LV_OBJ_FLAG_SCROLLABLE);
 
-    auto* title = lv_label_create(left);
-    title_label_ = title;
-    lv_label_bind_text(title, view_model_.title_subject(), nullptr);
-    lv_label_set_long_mode(title, LV_LABEL_LONG_DOT);
-    lv_obj_set_width(title, LV_SIZE_CONTENT);
-    lv_obj_set_style_max_width(title, 142, 0);
-    lv_obj_set_flex_grow(title, 0);
+    title_label_ = lv_label_create(left);
+    lv_label_bind_text(title_label_, view_model_.title_subject(), nullptr);
+    lv_label_set_long_mode(title_label_, LV_LABEL_LONG_DOT);
+    lv_obj_set_width(title_label_, LV_SIZE_CONTENT);
     const lv_font_t* title_font = assets_.load_standard_font(14);
-    lv_obj_set_style_text_font(title, title_font ? title_font : &lv_font_montserrat_14, 0);
-    reactive::bind_theme(title, view_model_.dark_mode_subject(), reactive::ThemeRole::Text);
+    lv_obj_set_style_text_font(title_label_, title_font ? title_font : &lv_font_montserrat_14, 0);
+    lv_obj_set_style_text_color(title_label_, lv_color_hex(kTitleGold), 0);
 
     arrows_label_ = lv_label_create(left);
     const lv_font_t* arrow_font = assets_.load_font("Phosphor-Fill.ttf", 12);
     if (arrow_font) {
         lv_obj_set_style_text_font(arrows_label_, arrow_font, 0);
     }
-    reactive::bind_theme(arrows_label_, view_model_.dark_mode_subject(), reactive::ThemeRole::Text);
+    lv_obj_set_style_text_color(arrows_label_, lv_color_hex(kTitleGold), 0);
     page_observer_ = reactive::observe_obj(core_obj_, view_model_.current_page_subject(), page_cb, this);
 
-    auto* status = lv_obj_create(core_obj_);
-    lv_obj_remove_style_all(status);
-    lv_obj_set_size(status, 160, LV_PCT(100));
-    lv_obj_align(status, LV_ALIGN_RIGHT_MID, -5, 0);
-    lv_obj_set_flex_flow(status, LV_FLEX_FLOW_ROW);
-    lv_obj_set_flex_align(status, LV_FLEX_ALIGN_END, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
-    lv_obj_set_style_pad_column(status, 3, 0);
-    lv_obj_clear_flag(status, LV_OBJ_FLAG_SCROLLABLE);
+    /* Ethernet, then Wi-Fi's four bars, each shown only when connected. */
+    ethernet_image_ = lv_image_create(core_obj_);
+    lv_image_set_src(ethernet_image_, &cp0_status_ethernet);
+    wifi_panel_ = lv_obj_create(core_obj_);
+    lv_obj_remove_style_all(wifi_panel_);
+    lv_obj_set_size(wifi_panel_, 22, 15);
+    lv_obj_clear_flag(wifi_panel_, LV_OBJ_FLAG_SCROLLABLE);
+    for (size_t i = 0; i < wifi_bars_.size(); ++i) {
+        auto* bar = lv_obj_create(wifi_panel_);
+        lv_obj_remove_style_all(bar);
+        lv_obj_set_size(bar, 4, kWifiHeights[i]);
+        lv_obj_set_pos(bar, static_cast<int32_t>(i) * 6, 15 - kWifiHeights[i]);
+        lv_obj_set_style_radius(bar, 2, 0);
+        lv_obj_set_style_bg_opa(bar, LV_OPA_COVER, 0);
+        lv_obj_set_style_bg_color(bar, lv_color_hex(kWifiOff), 0);
+        wifi_bars_[i] = bar;
+    }
 
-    const lv_font_t* icon_font = assets_.load_font("Phosphor-Fill.ttf", 16);
-    if (!icon_font) {
-        icon_font = &lv_font_montserrat_14;
-    }
-    const lv_font_t* status_font =
-        assets_.load_standard_font(14, app::StandardFontWeight::Regular);
-    if (!status_font) {
-        status_font = &lv_font_montserrat_14;
-    }
-    wifi_label_ = lv_label_create(status);
-    configure_label(wifi_label_, view_model_.dark_mode_subject(), icon_font, 18);
-    ethernet_label_ = lv_label_create(status);
-    configure_label(ethernet_label_, view_model_.dark_mode_subject(), icon_font, 18);
-    battery_icon_label_ = lv_label_create(status);
-    configure_label(battery_icon_label_, view_model_.dark_mode_subject(), icon_font, 18);
-    battery_percent_label_ = lv_label_create(status);
-    configure_label(battery_percent_label_, view_model_.dark_mode_subject(), status_font, 40);
-    time_label_ = lv_label_create(status);
-    configure_label(time_label_, view_model_.dark_mode_subject(), status_font, 42);
+    time_tab_ = status_tab(core_obj_, &cp0_status_time_background, 40, &time_label_);
+    battery_tab_ = status_tab(core_obj_, &cp0_status_battery_background, 36, &battery_label_);
 
     refresh_arrows();
     refresh_time();
@@ -187,9 +172,10 @@ void TitleBar::refresh_arrows() {
     lv_label_set_text(arrows_label_, text.c_str());
     set_visible(arrows_label_, !text.empty());
     /* The title gives way to the arrows, not the other way round. */
-    lv_obj_update_layout(arrows_label_);
-    const int32_t room = 142 - (text.empty() ? 0 : lv_obj_get_width(arrows_label_) + 6);
-    lv_obj_set_style_max_width(title_label_, room, 0);
+    lv_obj_update_layout(core_obj_);
+    const int32_t room = lv_obj_get_content_width(lv_obj_get_parent(title_label_)) -
+                         (text.empty() ? 0 : lv_obj_get_width(arrows_label_) + 6);
+    lv_obj_set_style_max_width(title_label_, room > 0 ? room : 0, 0);
 }
 
 void TitleBar::page_cb(lv_observer_t* observer, lv_subject_t* subject) {
@@ -216,21 +202,47 @@ void TitleBar::refresh_time() {
 void TitleBar::refresh_device_status() {
     const auto status = platform::read_device_status();
 
-    lv_label_set_text(wifi_label_, wifi_icon(status.wifi_strength_percent, status.wifi_connected));
-    set_visible(wifi_label_, status.wifi_connected);
-
-    lv_label_set_text(ethernet_label_, ICON_ETHERNET);
-    set_visible(ethernet_label_, status.ethernet_connected);
-
-    lv_label_set_text(battery_icon_label_,
-                      battery_icon(status.battery_percent, status.battery_charging));
-    set_visible(battery_icon_label_, status.battery_present);
-    set_visible(battery_percent_label_, status.battery_present);
-    if (status.battery_present) {
-        std::array<char, 6> percent{};
-        std::snprintf(percent.data(), percent.size(), "%d%%", std::clamp(status.battery_percent, 0, 100));
-        lv_label_set_text(battery_percent_label_, percent.data());
+    set_visible(ethernet_image_, status.ethernet_connected);
+    set_visible(wifi_panel_, status.wifi_connected);
+    for (size_t i = 0; i < wifi_bars_.size(); ++i) {
+        const bool on = status.wifi_connected && status.wifi_strength_percent >= kWifiThresholds[i];
+        lv_obj_set_style_bg_color(wifi_bars_[i], lv_color_hex(on ? kWifiOn : kWifiOff), 0);
     }
+
+    /* "--" with no battery to read, as the Store's; pale yellow while
+     * charging; blinking under 3 %. */
+    if (!status.battery_present) {
+        lv_label_set_text(battery_label_, "--");
+        lv_obj_set_style_text_color(battery_label_, lv_color_hex(0xFFFFFF), 0);
+        return;
+    }
+    const int charge = std::clamp(status.battery_percent, 0, 100);
+    std::array<char, 8> percent{};
+    std::snprintf(percent.data(), percent.size(), "%d%%", charge);
+    lv_label_set_text(battery_label_, percent.data());
+    lv_obj_set_style_text_color(battery_label_, lv_color_hex(status.battery_charging ? kCharging : 0xFFFFFF), 0);
+
+    const bool blink = charge < kLowBattery && !status.battery_charging;
+    if (blink != low_battery_blink_) {
+        low_battery_blink_ = blink;
+        lv_anim_delete(battery_tab_, blink_cb);
+        lv_obj_set_style_opa(battery_tab_, LV_OPA_COVER, 0);
+        if (blink) {
+            lv_anim_t a;
+            lv_anim_init(&a);
+            lv_anim_set_var(&a, battery_tab_);
+            lv_anim_set_values(&a, LV_OPA_COVER, LV_OPA_20);
+            lv_anim_set_duration(&a, 450);
+            lv_anim_set_playback_duration(&a, 450);
+            lv_anim_set_repeat_count(&a, LV_ANIM_REPEAT_INFINITE);
+            lv_anim_set_exec_cb(&a, blink_cb);
+            lv_anim_start(&a);
+        }
+    }
+}
+
+void TitleBar::blink_cb(void* object, int32_t opacity) {
+    lv_obj_set_style_opa(static_cast<lv_obj_t*>(object), static_cast<lv_opa_t>(opacity), 0);
 }
 
 void TitleBar::refresh_timer_cb(lv_timer_t* timer) {

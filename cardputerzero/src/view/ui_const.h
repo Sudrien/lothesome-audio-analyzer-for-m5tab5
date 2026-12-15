@@ -45,13 +45,15 @@ constexpr uint32_t kInfo         = 0x2080f0;
 constexpr uint32_t kSuccess      = 0x18a058;
 constexpr uint32_t kWarning      = 0xf0a020;
 constexpr uint32_t kError        = 0xd03050;
-constexpr uint32_t kBody         = 0xffffff;
-constexpr uint32_t kCard         = 0xffffff;
-constexpr uint32_t kAction       = 0xfafafc;
-constexpr uint32_t kButton       = 0xf5f5f5;
-constexpr uint32_t kBorder       = 0xe0e0e6;
+/* Day is paper, not white (0058): a warm light grey that is easy on the
+ * eyes on a backlit 1.9" panel, the rest stepped down from it. */
+constexpr uint32_t kBody         = 0xe6e2d8;
+constexpr uint32_t kCard         = 0xe6e2d8;
+constexpr uint32_t kAction       = 0xdad5c9;
+constexpr uint32_t kButton       = 0xd3cdc0;
+constexpr uint32_t kBorder       = 0xbfb8a9;
 constexpr uint32_t kTextPrimary  = 0x1f2225;
-constexpr uint32_t kTextDisabled = 0xc2c2c2;
+constexpr uint32_t kTextDisabled = 0x9a948a;
 } // namespace light
 
 namespace dark {

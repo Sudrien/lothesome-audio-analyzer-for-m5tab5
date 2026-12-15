@@ -17,8 +17,8 @@ It is built on [CardputerZero/template](https://github.com/CardputerZero/templat
 by way of [Errant Moving Map](https://github.com/Sudrien/errant-moving-map)'s
 app on it: LVGL 9.5, drawn by LVGL's fbdev driver straight into
 `/dev/fb0` on the device, the same app in an SDL simulator on a PC, the
-template's title bar, nav bar, help popup and Debian/APPLaunch
-packaging. The arithmetic is the Tab5 firmware's own, from `../m5tab5`,
+template's nav bar, help popup and Debian/APPLaunch packaging, and the
+CardputerZero Store's title line. The arithmetic is the Tab5 firmware's own, from `../m5tab5`,
 built unchanged: `main/spectrum.h` and `main/monoring.h`, which
 `make -C m5tab5/test` checks.
 
@@ -196,5 +196,7 @@ choose, once.
 ## Licence
 
 MIT. The template is M5Stack's, MIT (`LICENSE`); its fonts are under
-their own licences (`assets/fonts/LICENSE.txt`). The package carries
+their own licences (`assets/fonts/LICENSE.txt`). The title line's art --
+the clock's and battery's tabs, the Ethernet mark -- is the CardputerZero
+Store's, M5Stack's, MIT (`src/view/widgets/store_assets/`). The package carries
 LVGL's and miniaudio's licences, which are built in.

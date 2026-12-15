@@ -31,11 +31,12 @@ ad_palette_t ad_palette(bool dark)
         p.peak = RGB(230, 230, 230);
         p.partial = RGB(80, 80, 80);
     } else {
-        p.bg = RGB(255, 255, 255);
-        p.grid = RGB(220, 220, 220);
-        p.text = RGB(70, 70, 70);
+        /* ui_const.h's light kBody, the paper the rest of day is on. */
+        p.bg = RGB(0xe6, 0xe2, 0xd8);
+        p.grid = RGB(0xc8, 0xc2, 0xb5);
+        p.text = RGB(70, 70, 66);
         p.peak = RGB(30, 30, 30);
-        p.partial = RGB(190, 190, 190);
+        p.partial = RGB(0xb0, 0xaa, 0x9e);
     }
     return p;
 }
@@ -135,17 +136,37 @@ static void draw_oct(canvas_t *c, const ae_t *e, int gw, int top, int h, const a
 
 /* 0015: the bars as a strip, and under it the waterfall, newest at the
  * top, one column per bar column. */
+/* By night the Tab5's inferno, black for quiet. By day (0058) the same
+ * colours the other way up, as ink on the paper: quiet is the
+ * background, louder is yellow, then orange and red to the deep purple of
+ * the loudest; the quietest twentieth fades in from the paper, so there
+ * is no edge. */
+static void heat_map(uint16_t heat[256], const ad_palette_t *p, bool day)
+{
+    const int pr = (p->bg >> 8) & 0xf8, pg = (p->bg >> 3) & 0xfc, pb = (p->bg << 3) & 0xf8;
+    for (int i = 0; i < 256; i++) {
+        const float v = (float)i / 255.0f;
+        int r, g, b;
+        if (!day) {
+            spectrum_heat_rgb(v, &r, &g, &b);
+        } else {
+            spectrum_heat_rgb(1.0f - 0.92f * v, &r, &g, &b);
+            const float t = v < 0.05f ? v / 0.05f : 1.0f;
+            r = (int)((float)pr + (float)(r - pr) * t);
+            g = (int)((float)pg + (float)(g - pg) * t);
+            b = (int)((float)pb + (float)(b - pb) * t);
+        }
+        heat[i] = RGB(r, g, b);
+    }
+}
+
 static void draw_fall(canvas_t *c, const ae_t *e, int top, int h, const ad_palette_t *p)
 {
     static uint16_t heat[256];
-    static bool heat_made;
-    if (!heat_made) {
-        for (int i = 0; i < 256; i++) {
-            int r, g, b;
-            spectrum_heat_rgb((float)i / 255.0f, &r, &g, &b);
-            heat[i] = RGB(r, g, b);
-        }
-        heat_made = true;
+    static int heat_bg = -1;                /* the background it was made for */
+    if (heat_bg != p->bg) {
+        heat_map(heat, p, p->bg != RGB(0, 0, 0));
+        heat_bg = p->bg;
     }
     const int sh = h / STRIP_DIV;
     draw_bars(c, e, top, sh, p);

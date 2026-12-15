@@ -1318,6 +1318,42 @@ and 5's the weighting; it said what it would switch to.
 *Checked:* the simulator, `tools/screenshots.sh` again; ctest. *Not
 checked:* a CardputerZero.
 
+### 0058 -- the Store's title line; day on paper
+
+**The title line is the Store's.** The CardputerZero Store draws its top
+bar with the launcher's cp0_lvgl `UIAppTopBar` (CardputerZero/launcher,
+`ext_components/cp0_lvgl/src/ui_app_page.cpp`, ca86b12); the template's
+was its own, 30 px, in the theme's colours with Phosphor icons. Now, as
+the Store's: 20 px, black in both themes, 5 px in from each side and 4
+between; the title in the Store's gold (#CCAA00), 14 px, taking the
+room the rest leaves, with the page's arrows after it in the same gold;
+Ethernet's mark and Wi-Fi's four bars (6 to 15 px, green from 1, 30, 60
+and 80 %, else grey), each only when connected; the clock and the
+battery on the Store's own tabs, 40 and 36 px, white text, "--" with no
+battery, pale yellow while charging, blinking under 3 %. The tabs' and
+the mark's images are the launcher's, MIT, copied unchanged into
+`src/view/widgets/store_assets/`. The Store's battery also runs a wave
+across its tab while charging; this does not.
+
+The 10 px given back go to the content: the graph is 104 px rather than
+94, and the waterfall 68 rows for its ten seconds rather than 61.
+
+**Day is paper, not white.** The light palette's background is #E6E2D8,
+warm light grey, the bars and buttons a step and two darker, the border
+and the disabled text to match; the graph's background is the same, its
+grid a step darker.
+
+**The waterfall by day is on the paper too.** By night it is the Tab5's
+inferno, black for quiet. By day the same map the other way up -- quiet
+pale yellow, through orange and red, the loudest deep purple -- with the
+quietest twentieth fading in from the background, so silence is the
+page and not a black block.
+
+*Checked:* ctest; the simulator in both themes on every page
+(`tools/screenshots.sh`), and FALL by day. *Not checked:* a
+CardputerZero -- the clock, battery and Wi-Fi there, which the desktop
+fakes.
+
 ## The `umode` branch
 
 The analyzer built for a box. It runs in RISC-V user mode, in one block
