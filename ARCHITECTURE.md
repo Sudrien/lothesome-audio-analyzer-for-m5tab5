@@ -1646,6 +1646,28 @@ feckless-libs-for-m5tab5, another repository.
 Tab5's settings drawn with the new line (`test/render` needs an
 `idf.py build`), though it is 12 characters shorter than the old.
 
+### 0067 -- the store's summary within 80 characters
+
+`czdev publish` refused 0.4.0: "summary must be at most 80 characters
+(currently 87)". The store's policy is a script in CardputerZero/packages,
+`.github/scripts/store_meta_policy.py`, which `czdev` fetches and runs
+before uploading; it counts characters (`len()` of the stripped string),
+and only the top-level `summary` -- `locales` are not measured.
+
+- `summary`: "Live audio analyzer: spectrum, 1/3-octave RTA, waterfall and
+  sound level meter.", 79, the package's `description` with a full stop.
+- `locales.pt.summary`, 91 though not checked: "medidor de nível
+  sonoro" becomes "sonômetro", 77. The others were 27 to 78.
+- `cardputerzero/README.md`'s paragraph on publishing said the
+  categories and share code were placeholders, which they have not been
+  since 0.4.0's listing; it now says what `czdev publish` checks.
+
+*Checked:* the policy script itself (packages at its head), run on the
+listing staged as `czdev` stages it -- screenshots and icon beside
+`meta.json` -- with no errors or warnings; and on the old summary, giving
+the same error as `czdev`. *Not checked:* `czdev publish` itself, and the
+uniqueness of the title and share code, which needs the store's packages.
+
 ## The `umode` branch
 
 The analyzer built for a box. It runs in RISC-V user mode, in one block

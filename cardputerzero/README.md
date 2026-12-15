@@ -231,9 +231,15 @@ Or let GitHub build it: `.github/workflows/cardputerzero.yml` runs on a
 tag's release beside the Tab5 firmware -- Errant Moving Map's workflow,
 renamed. The package's version is the tag's.
 
-Before publishing to the store, `app-builder.json`'s `categories` and
-`share_code` are still placeholders: the share code is the publisher's to
-choose, once.
+`czdev publish` (m5stack/CardputerZero-AppBuilder), from this
+directory, takes the `.deb` and the `store` section of
+`app-builder.json`, read then, so a change to the listing needs no new
+package. Before uploading it runs the store's own policy, CardputerZero/packages'
+`.github/scripts/store_meta_policy.py`: among others, `summary` at most
+80 characters, 1 or 2 categories from its list, a 4-character share code
+unique in the store, at most six 320 x 170 screenshots. The template's
+validator does not check these. The first release of an app is merged by
+a person, after a video of it running on a device in the pull request.
 
 ## Licence
 
