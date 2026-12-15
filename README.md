@@ -83,9 +83,10 @@ of the [original project](https://github.com/Sudrien/m5tab5_spectrum_analyzer)).
 
 The same analyzer -- BARS, 1/3 OCT, FALL and the meter, from the same
 `main/spectrum.h` -- as an app for the M5Stack
-[CardputerZero](https://docs.m5stack.com/en/CardputerZero), with a USB
-microphone or the built-in one. Keys, configuration and building are in
-[`cardputerzero/README.md`](cardputerzero/README.md).
+[CardputerZero](https://docs.m5stack.com/en/CardputerZero): a USB
+microphone, a Bluetooth headset's, the built-in one, or a headset's on
+the jack, chosen with a key. Sources, keys, configuration and building
+are in [`cardputerzero/README.md`](cardputerzero/README.md).
 
 ## Credits
 

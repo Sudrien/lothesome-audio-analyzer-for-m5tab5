@@ -5,21 +5,47 @@ changing it.
 
 ## The program
 
-One task, `app_main()`, in a loop:
+The overview, as the code is now; the entries below say how it got so.
+(The four steps this section had at first, 64 bars from one FFT in one
+task, are 0001's sketch.)
 
-1. **Capture** 1024 stereo frames from the two array microphones
-   through `audio_out_capture_read()`, average them to mono, and
-   multiply by a Hamming window.
-2. **FFT** with esp-dsp's `dsps_fft2r_fc32()` and bit reversal, then the
-   magnitude of each of the 512 useful bins.
-3. **Render**: each of the 64 bars takes its bins (`spectrum_band()`),
-   becomes dBFS and a fraction of the graph, goes through the
-   ballistics, and repaints only the rows between its old state and its
-   new one, straight into gfx's shadow buffer.
-4. **Blit** the union of the rows any bar touched.
+**On the Tab5** the analyzer is an ELF, `main/analyzer.c` built in
+`elf/`, run in a box (RISC-V user mode, the `umode` entries at the end)
+on core 1. `main/standalone.c`, the .bin's `app_main()`, only brings the
+board up on core 0 and loads it; a launcher on the same feckless ABI
+can load the published ELF instead. Two tasks:
 
-`main/spectrum.h` is all of the arithmetic and none of the hardware.
-`main/analyzer.c` is the reverse.
+1. **Capture**, on core 0 above the drawing (`capture_task()`): 120
+   frames at a time from the first source there is -- a USB microphone,
+   a headset on the jack, else the two array microphones -- to mono at
+   24-bit scale. `feed()` writes them to stage 0's ring, halves them
+   four times into stages 1 to 4 (0032), and runs the sound level meter
+   on every sample (0014), publishing its readings. MON sends the same
+   chunk to headphones (0030), or a USB microphone's own frames back out
+   to USB (0034).
+2. **Drawing**, in a loop: `capture()` waits for 256 fresh samples
+   (`FRAME_HOP`) and takes the newest 1024; `fft()` runs each of the
+   five stages' windows through esp-dsp; `render()` gives each pixel
+   column of BARS its bins from the stage fine enough for it (2.9 Hz at
+   the bottom, 47 Hz at the top), or each of 1/3 OCT's 31 bands its
+   power, through the ballistics, and repaints only the rows that
+   changed; `waterfall_push()` adds FALL's rows by the clock; and the
+   columns touched are blitted. The settings (0051) are a screen over
+   it; while they are up the graph is not drawn, but the meter goes on.
+
+`main/spectrum.h` is all of the arithmetic and none of the hardware,
+host-tested by `test/`; `main/analyzer.c` is the reverse.
+
+**On the CardputerZero** (`cardputerzero/`, 0054 on) the same
+`spectrum.h` and `monoring.h` run unchanged on Linux, in an LVGL app on
+CardputerZero/template: `src/engine/analyzer_engine.c` drives them step
+for step as `analyzer.c` does; `src/render/analyzer_draw.c` draws the
+graph whole each frame into an image; `src/platform/audio_capture.cpp`
+is the capture, through miniaudio -- a USB microphone, a Bluetooth
+headset's, or the ES8389 codec's built-in or jack microphone, key 6
+choosing among them (0060 to 0062). The rest -- the title line, the nav
+bar's keys, the meter and settings pages, the translations -- is the
+template's MVVM, by way of Errant Moving Map's app.
 
 ## Numbering
 
@@ -1502,6 +1528,30 @@ SIGTERM"); with this, both move to the codec and the app exits.
 *Checked:* that test; key 6 round all four inputs with the fake card
 live; ctest. *Not checked:* a CardputerZero, a real dongle unplugged --
 and PulseAudio or PipeWire, whose backend in miniaudio is another path.
+
+### 0063 -- the documents brought up to date
+
+- `ARCHITECTURE.md`'s overview, "The program", was still 0001's: one
+  task, one FFT, 64 bars. Now the Tab5 as it is -- the ELF in a box on
+  core 1, the capture task on core 0, five stages, a bar a pixel column
+  -- and the CardputerZero's app beside it.
+- `CLAUDE.md`: the `umode` branch is in main (u-lothesome-0001 to 0013),
+  so its own numbering and branch rules go; new patches take main's
+  numbers and their entries go before its heading. The CardputerZero's
+  rules gain what 0054 to 0062 learnt: an entry's checked and not
+  checked, screenshots committed only when changed for a reason (the
+  clock), `tools/unplug-test.sh` for capture changes, and where the
+  board's audio facts come from.
+- `README.md`: the CardputerZero's four inputs.
+- `cardputerzero/README.md`: it has run on a board, and what has not
+  been checked there; the `audio` and `input` groups; the codec not
+  averaged; what follows *no sound from*.
+- `app-builder.json`: the store's description names Bluetooth, and key
+  6 for the jack's microphone.
+
+*Checked:* the template's validator on the package, for the changed
+`app-builder.json`; the facts against the code (`analyzer.c`'s tasks,
+stages and `render()`; the app's capture). Nothing else changes.
 
 ## The `umode` branch
 

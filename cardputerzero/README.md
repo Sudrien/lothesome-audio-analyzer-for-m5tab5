@@ -10,8 +10,8 @@ to the source's Nyquist, the 31 standard 1/3-octave bands, the last ten
 seconds as a waterfall, and a sound level meter.
 
 *The screenshots are the desktop simulator on made-up signals
-(`LOTHESOME_SIGNAL`) or ALSA's silent null device, not a microphone. Every one is under
-[Screenshots](#screenshots).*
+(`LOTHESOME_SIGNAL`) or ALSA's silent null devices, not a microphone.
+Every one is under [Screenshots](#screenshots).*
 
 It is built on [CardputerZero/template](https://github.com/CardputerZero/template),
 by way of [Errant Moving Map](https://github.com/Sudrien/errant-moving-map)'s
@@ -22,9 +22,9 @@ CardputerZero Store's title line. The arithmetic is the Tab5 firmware's own, fro
 built unchanged: `main/spectrum.h` and `main/monoring.h`, which
 `make -C m5tab5/test` checks.
 
-**Not yet run on a CardputerZero.** It builds for one, and the package
-passes the template's checks; the capture, the built-in microphone's low
-end and the Host/Slave check want a board.
+**It runs on a CardputerZero.** Not yet checked on one: the jack's
+microphone, the built-in microphone's low end, a USB microphone
+unplugged since 0062's fix, and the Host/Slave warning.
 
 ## What it does
 
@@ -75,6 +75,8 @@ one, takes the next:
 Built-in and mic are one codec: key 6 sets its `PGAL Select` to `Line
 1P` or `Line 2P`, and puts it back as found when the app exits. Only
 the codec's left channel is used; its right is on a grounded input.
+Setting it needs the `audio` group, and seeing the jack the `input`
+group (`sudo usermod -aG audio,input $USER`, then log in again).
 
 Inputs are looked for every two seconds, so plugging one in, pairing
 one, or taking one away is picked up. A choice made with key 6 holds
@@ -82,9 +84,10 @@ until that input goes away. An input that gives nothing for a second
 and a half is opened again, or, if that fails, given up for the next.
 
 Each source's own sample rate is used; the line shows it when it is not
-48 kHz. A stereo source is averaged to mono, as the Tab5's array is.
-*no sound from ...* means the source has delivered nothing for two
-seconds.
+48 kHz. A stereo source other than the codec is averaged to mono, as
+the Tab5's array is. *no sound from ...* means the source has delivered
+nothing for two seconds; it is opened again, or another taken, soon
+after.
 
 ## Keys
 
@@ -177,8 +180,9 @@ word has about 54 px; check a new one in every language.
 ## Screenshots
 
 Every view and state, from `tools/screenshots.sh`, which runs the
-simulator once per picture with a made-up signal and keys typed by
-`LOTHESOME_KEYS`. Run it after a desktop build to make them again.
+simulator once per picture with a made-up signal, or ALSA null devices
+named as the board's inputs, and keys typed by `LOTHESOME_KEYS`. Run it
+after a desktop build to make them again.
 
 | | |
 | --- | --- |

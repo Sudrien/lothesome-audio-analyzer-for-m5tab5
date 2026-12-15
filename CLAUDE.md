@@ -40,16 +40,12 @@ Within a patch, change the lines that must change and no others.
 A patch that touches the manifest says so, and the lock that comes out
 of the next build has its diff read before it is committed.
 
-**The `umode` branch has a numbering of its own: `u-lothesome-NNNN`.**
-Its patches are named `u-lothesome-0001-<subject>.patch`, `u-lothesome-0002-...`,
-and apply to the `umode` branch, not to main. They are numbered from
-`--start-number 1` and renamed with the prefix; the subject has neither.
-Their `ARCHITECTURE.md` entries are under "The `umode` branch" at the end
-of the file, headed `u-lothesome-NNNN`, so they cannot clash with a patch on
-main meanwhile. Look at the last `u-lothesome` entry for the next number.
-The branch pins feckless-libs' own `umode` branch (`u-feckless-NNNN`), not a
-tag; Avoidant's `umode` branch (`u-avoidant-NNNN`) is the launcher that runs
-it. When it merges, its entries move into the series it goes into.
+**The `umode` branch is in main.** Its patches, `u-lothesome-0001` to
+`0013` -- the analyzer in a box -- are on main, and their
+`ARCHITECTURE.md` entries stay where they were, under "The `umode`
+branch" at the end of the file. There is no `umode` branch any more:
+every new patch takes main's next number, and its entry goes before
+that heading, after the last numbered one.
 
 **Any change to `sdkconfig.defaults` needs `rm sdkconfig` before the next
 build.** The defaults only fill keys an existing sdkconfig lacks.
@@ -85,7 +81,14 @@ follows. Its own checks are `ctest` in `cardputerzero/` (README,
 Building); its strings go through `tools/i18n.py --src ../cardputerzero/src
 --yml ../cardputerzero/i18n --out ../cardputerzero/src/i18n/i18n_tab.c`.
 Code that needs the board says in its commit message that it was not
-run on one.
+run on one, and its `ARCHITECTURE.md` entry ends with what was checked
+and what was not. A change to the screen makes its pictures again
+(`cardputerzero/tools/screenshots.sh`) and commits only those that
+changed for a reason: the title line's clock changes every one. A
+change to the capture runs `cardputerzero/tools/unplug-test.sh` too.
+The board's audio -- the ES8389, its two microphones, the jack's
+detection -- is from the schematic, V0.6.1, and a board's `amixer -c 1`,
+as 0061 has it.
 
 **`original/` is the reference, not source.** It is never built and
 never edited.
