@@ -23,10 +23,15 @@ mkdir -p "$out"
 scratch=$(mktemp -d)
 trap 'rm -rf "$scratch"' EXIT
 
-# Three inputs for key 6, on ALSA's null device (silent): the default, a
-# USB card named as a Synaptics dongle names itself, a bluealsa headset.
+# Inputs for key 6, on ALSA's null device (silent): a card named as the
+# board's ES8389 names itself (built-in, and mic with the jack in), a USB
+# card named as a Synaptics dongle names itself, a bluealsa headset.
 cat > "$scratch/asoundrc" <<'ASOUND'
 pcm.!default { type null }
+pcm.es8389 {
+    type null
+    hint { show on description "ES8389-Audio, ES8389 HiFi" }
+}
 pcm.hiresaudio {
     type null
     hint { show on description "Hi-Res Audio, USB Audio" }
@@ -95,8 +100,9 @@ shot help-settings 4500 chord "8\\h$w"
 # 6: the input in use, and the next
 shot input-uac    3500 inputs ''
 shot input-bt     5000 inputs "6$w"
+shot input-builtin 6500 inputs "66$w"
 jack=in
-shot input-mic    6500 inputs "66$w"
+shot input-mic    7500 inputs "666$w"
 jack=
 # What the source line says
 shot usb-off      4000 chord ''      dark bars no C "$scratch/slave"

@@ -107,6 +107,11 @@ bool AnalyzerController::compose(uint16_t* px, int w, int h, int view, bool dark
 /* The source line, as the Tab5's draw_source(), CLIP, and on key 7's
  * page the meter's readings, as its draw_meters(). */
 void AnalyzerController::refresh_lines() {
+    /* The jack, for the capture: its microphone is an input only with a
+     * plug in (0061). */
+    if (jack_) {
+        capture_->set_jack(jack_->read() == platform::JackState::In);
+    }
     const auto info = capture_->info();
     std::string text;
     auto state = viewmodel::SourceState::Ok;
@@ -123,10 +128,14 @@ void AnalyzerController::refresh_lines() {
             text = info.rate == 48000 ? name : tr::format("%s, %.1f kHz", name.c_str(), info.rate / 1000.0);
             break;
         }
+        case platform::SourceKind::Builtin:
+            text = _("built-in mic");
+            break;
+        case platform::SourceKind::Mic:
+            text = _("headset mic");
+            break;
         case platform::SourceKind::Default:
-            /* The codec's input: a headset's microphone when something is
-             * in the jack, else the board's own (0060). */
-            text = jack_ && jack_->read() == platform::JackState::In ? _("headset mic") : _("built-in mic");
+            text = info.name.empty() ? std::string(_("built-in mic")) : info.name;
             break;
         case platform::SourceKind::Bluetooth:
             text = lower_has(info.name, "bluetooth") ? info.name : tr::format("Bluetooth %s", info.name.c_str());
@@ -141,15 +150,16 @@ void AnalyzerController::refresh_lines() {
     }
 
     /* Key 6's word: what is in use. "uac" a USB Audio Class device, "bt"
-     * a Bluetooth headset, "mic" the jack's, "built-in" the board's. */
+     * a Bluetooth headset, "mic" the jack's, "built-in" the board's --
+     * the codec's PGA on each, 0061. */
     const char* word = "--";
     switch (info.kind) {
         case platform::SourceKind::Usb: word = same("uac"); break;
         case platform::SourceKind::Bluetooth: word = same("bt"); break;
         case platform::SourceKind::Signal: word = _("test"); break;
-        case platform::SourceKind::Default:
-            word = jack_ && jack_->read() == platform::JackState::In ? _("mic") : _("built-in");
-            break;
+        case platform::SourceKind::Mic: word = _("mic"); break;
+        case platform::SourceKind::Builtin:
+        case platform::SourceKind::Default: word = _("built-in"); break;
         default: break;
     }
     view_model_.set_input(word, info.inputs);

@@ -33,7 +33,9 @@ namespace platform {
 
 enum class SourceKind {
     None,       /* no capture device at all */
-    Default,    /* the system's default: built in, or the jack */
+    Default,    /* the system's default capture device, where there is no ES8389 (a PC) */
+    Builtin,    /* the ES8389's left ADC on LIN1, the board's MEMS microphone (0061) */
+    Mic,        /* the ES8389's left ADC on LIN2, the jack's microphone (0061) */
     Usb,
     Bluetooth,  /* a headset's microphone, through BlueZ (0060) */
     Signal,     /* the simulator's LOTHESOME_SIGNAL */
@@ -64,6 +66,10 @@ public:
      * from the one open, kept until it goes away. Nothing with one. */
     void next_input();
 
+    /* Whether the jack has a plug in, from the controller's Jack: the
+     * jack's microphone is an input only then (0061). */
+    void set_jack(bool in);
+
     /* Samples delivered since the start: the controller's "no sound"
      * check, when it stops moving. */
     uint64_t frames() const { return frames_.load(std::memory_order_relaxed); }
@@ -82,6 +88,7 @@ private:
     std::atomic<uint64_t> frames_{0};
     std::atomic<bool> stop_{false};
     std::atomic<bool> next_requested_{false};
+    std::atomic<bool> jack_in_{false};
     std::mutex wake_mutex_;
     std::condition_variable wake_;
     std::thread worker_;

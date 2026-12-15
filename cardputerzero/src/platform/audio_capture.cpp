@@ -5,6 +5,8 @@
  */
 #include "audio_capture.h"
 
+#include "alsa_ctl.h"
+
 #include "logger.h"
 #include "test_signal.h"
 
@@ -51,6 +53,20 @@ std::string lower(std::string s) {
 const char* id_of(const ma_device_info& d) {
     return d.id.alsa;
 }
+
+/* The board's codec (0061): ALSA calls its card "ES8389-Audio". */
+bool is_codec(const ma_device_info& d) {
+    return lower(d.name).find("es8389") != std::string::npos;
+}
+
+/* The ES8389's left PGA select, and its items for each microphone:
+ * from the schematic (V0.6.1), LIN1 is ES_MIC1, the LMA3729 MEMS
+ * microphone, and LIN2 ES_MIC2, the jack's, through the CTIA/OMTP
+ * switch; both single-ended on their P side, the N side of MIC1 tied to
+ * ground. The driver's names (sound/soc/codecs/es8389.c). */
+constexpr const char* kPgaL = "PGAL Select";
+constexpr const char* kBuiltinItem = "Line 1P";
+constexpr const char* kJackItem = "Line 2P";
 
 /* A pulse monitor -- what a sink plays, offered as a capture device --
  * is not a microphone. */
@@ -118,22 +134,31 @@ struct AudioCapture::Impl {
      * been unplugged, as the Tab5 waits for uac_generation() to move. */
     std::string refused;
     std::vector<float> scaled = std::vector<float>(4096);
+    /* The codec's left channel alone (0061): its right is PGAR's, on the
+     * grounded MIC1 N, and averaging the two read 6 dB low. Stepped over
+     * in data_cb by this many; 1 for miniaudio's mono. */
+    ma_uint32 channels = 1;
+    /* PGAL Select as found, put back when the capture ends. */
+    std::unique_ptr<AlsaEnum> pgal;
+    std::string pgal_found;
 
     static void data_cb(ma_device* device, void* out, const void* in, ma_uint32 count) {
         (void)out;
         auto* self = static_cast<Impl*>(device->pUserData);
         const auto* x = static_cast<const float*>(in);
+        const ma_uint32 ch = self->channels;
         while (count) {
             const ma_uint32 n = std::min<ma_uint32>(count, static_cast<ma_uint32>(self->scaled.size()));
             /* -1..1 to the 24-bit scale spectrum.h measures against: a
              * full-scale sample is SPECTRUM_SAMPLE_FULL_SCALE, as the Tab5's
-             * 16-bit sources are scaled by 256 (analyzer.c, 0007). */
+             * 16-bit sources are scaled by 256 (analyzer.c, 0007). The
+             * codec's left channel, or miniaudio's mono. */
             for (ma_uint32 i = 0; i < n; i++) {
-                self->scaled[i] = x[i] * SPECTRUM_SAMPLE_FULL_SCALE;
+                self->scaled[i] = x[i * ch] * SPECTRUM_SAMPLE_FULL_SCALE;
             }
             ae_feed(self->engine, self->scaled.data(), n);
             self->frames->fetch_add(n, std::memory_order_relaxed);
-            x += n;
+            x += n * ch;
             count -= n;
         }
     }
@@ -147,12 +172,37 @@ struct AudioCapture::Impl {
         kind = SourceKind::None;
     }
 
-    /* Open `which` (nullptr: the default), mono f32 at its own rate. */
+    /* The codec's left PGA on a microphone; its card from the device's
+     * id, ":1,0" card 1. Found once, so the exit can put it back. */
+    void select_codec_mic(const ma_device_info& codec, SourceKind k) {
+        if (!pgal) {
+            pgal = std::make_unique<AlsaEnum>("hw:" + card_of(id_of(codec)), kPgaL);
+            pgal_found = pgal->get();
+            LOG_INFO("audio: {} '{}' was '{}'", pgal->card(), kPgaL, pgal_found);
+        }
+        const char* item = k == SourceKind::Mic ? kJackItem : kBuiltinItem;
+        if (pgal->get() != item && pgal->set(item)) {
+            LOG_INFO("audio: {} '{}' = '{}'", pgal->card(), kPgaL, item);
+        }
+    }
+
+    void restore_codec() {
+        if (pgal && !pgal_found.empty() && pgal->get() != pgal_found && pgal->set(pgal_found)) {
+            LOG_INFO("audio: {} '{}' back to '{}'", pgal->card(), kPgaL, pgal_found);
+        }
+    }
+
+    /* Open `which` (nullptr: the default), f32 at its own rate: mono by
+     * miniaudio's average, or the codec in stereo for its left channel. */
     bool open(const ma_device_info* which, SourceKind k, SourceInfo& info) {
+        const bool codec = k == SourceKind::Builtin || k == SourceKind::Mic;
+        if (codec && which) {
+            select_codec_mic(*which, k);
+        }
         ma_device_config config = ma_device_config_init(ma_device_type_capture);
         config.capture.pDeviceID = which ? &which->id : nullptr;
         config.capture.format = ma_format_f32;
-        config.capture.channels = 1;            /* miniaudio averages a stereo device to mono */
+        config.capture.channels = codec ? 2 : 1;     /* otherwise miniaudio averages to mono */
         config.sampleRate = 0;                  /* the device's own */
         config.dataCallback = data_cb;
         config.pUserData = this;
@@ -161,6 +211,7 @@ struct AudioCapture::Impl {
             return false;
         }
         device_open = true;
+        channels = codec ? device.capture.channels : 1;
         /* Stopped, so no writer: the engine starts over at this rate. */
         ae_begin(engine, device.sampleRate);
         if (ma_device_start(&device) != MA_SUCCESS) {
@@ -239,8 +290,22 @@ void AudioCapture::run() {
         ma_uint32 count = 0;
         const bool listed = ma_context_get_devices(&m.context, nullptr, nullptr, &captures, &count) == MA_SUCCESS;
 
+        /* The codec, as two inputs: its MEMS microphone, and the jack's
+         * while something is plugged in (0061). Without it (a PC), the
+         * system's default device. */
         std::vector<Candidate> inputs;
-        if (listed && count > 0) {
+        const ma_device_info* codec = nullptr;
+        for (ma_uint32 i = 0; listed && i < count && !codec; i++) {
+            if (is_codec(captures[i])) {
+                codec = &captures[i];
+            }
+        }
+        if (codec) {
+            inputs.push_back({"codec:builtin", SourceKind::Builtin, codec});
+            if (jack_in_) {
+                inputs.push_back({"codec:mic", SourceKind::Mic, codec});
+            }
+        } else if (listed && count > 0) {
             inputs.push_back({"default", SourceKind::Default, nullptr});
         }
         bool refused_listed = false;
@@ -249,7 +314,7 @@ void AudioCapture::run() {
                 refused_listed = true;
                 continue;
             }
-            if (is_monitor(captures[i])) {
+            if (is_monitor(captures[i]) || is_codec(captures[i])) {
                 continue;
             }
             const bool bt = is_bluetooth(captures[i]);
@@ -289,8 +354,10 @@ void AudioCapture::run() {
         }
 
         /* What should be open: the choice, else the first USB card, else a
-         * Bluetooth headset, else the default -- a microphone someone
-         * plugged in or paired before the one that is always there. */
+         * Bluetooth headset, else the board's microphone or the default --
+         * one someone plugged in or paired before the one always there.
+         * The jack's microphone only by key 6: headphones without one
+         * would be silence. */
         int want = chosen.empty() ? -1 : find(chosen);
         for (const SourceKind kind : {SourceKind::Usb, SourceKind::Bluetooth}) {
             for (size_t i = 0; want < 0 && i < inputs.size(); ++i) {
@@ -348,10 +415,20 @@ void AudioCapture::run() {
         }
 
         std::unique_lock<std::mutex> lock(wake_mutex_);
-        wake_.wait_for(lock, kPoll, [this] { return stop_.load() || next_requested_.load(); });
+        const bool jack_was = jack_in_;
+        wake_.wait_for(lock, kPoll, [this, jack_was] {
+            return stop_.load() || next_requested_.load() || jack_in_.load() != jack_was;
+        });
     }
     m.close();
+    m.restore_codec();
     ma_context_uninit(&m.context);
+}
+
+void AudioCapture::set_jack(bool in) {
+    if (jack_in_.exchange(in) != in) {
+        wake_.notify_all();     /* the jack's microphone comes or goes now */
+    }
 }
 
 /* The simulator's signal, in real time, a chunk at a time. */

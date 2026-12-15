@@ -1421,6 +1421,53 @@ Bluetooth to the default and round, and the jack in and out by
 names it there, a Bluetooth headset, the jack's switch or GPIO and its
 polarity.
 
+### 0061 -- the codec's two microphones, and its left channel only
+
+From a board (`amixer -c 1`, `/proc/bus/input/devices`, `gpioinfo`) and
+the schematic, V0.6.1, page 9:
+
+- The ES8389 is card 1, "ES8389-Audio"; card 0 is HDMI, with no capture,
+  so ALSA's "default" is not the codec. It is now found by its name.
+- Its left ADC's `PGAL Select` was `Line 1P`, LIN1 -- ES_MIC1, the
+  LMA3729 MEMS microphone (U29) -- and its right's `PGAR Select` `Line
+  1N`, ES_MIC1 N, which R142 and R143 tie to ground. The jack's
+  microphone is ES_MIC2, on LIN2, through the CTIA/OMTP switch (U32).
+  Nothing in hardware moves the codec to the jack's microphone.
+- HP_DET, GPIO 17, has a 20K pull-up (R164) to the jack's detect
+  contact, which rests on the right channel's 2.2K to ground (R171): low
+  with the jack empty, high with a plug in, which also turns Q7 on and
+  holds the speaker amplifier's enable low. A driver holds the GPIO
+  ("Headphone detection") and reports it as an input device, "ES8389-
+  Audio Headphones", SW_HEADPHONE_INSERT, which 0060's Jack reads first;
+  so the GPIO fallback is for other boards.
+
+So:
+
+- **Built-in and mic are both the codec**, and key 6 makes them real
+  inputs: `PGAL Select` set to `Line 1P` or `Line 2P`
+  (`src/platform/alsa_ctl.cpp`, libasound's control calls by dlopen, the
+  item looked up by its name), then the device opened again. The value
+  found is put back when the capture ends. *mic* is offered while the
+  jack reports a plug, and only by key 6: with nothing chosen it is USB,
+  then Bluetooth, then built-in, as headphones without a microphone
+  would be silence. A plug pulled while it is chosen gives the choice
+  up.
+- **The codec's left channel alone.** It is opened in stereo and the
+  left taken; 0054 to 0060 took miniaudio's average of both, the right
+  on the grounded input, and so read the built-in microphone about 6 dB
+  low (inferred, not measured). Other devices are still averaged to
+  mono, as the Tab5's array.
+- Without a codec (a PC), the default device, as before.
+
+`tools/screenshots.sh` adds a null card named as the codec, and a
+picture of each of key 6's four words.
+
+*Checked:* ctest; the simulator on null devices, key 6 from USB to
+Bluetooth to built-in to mic (`LOTHESOME_JACK=in`) and round, the codec
+opened in stereo. *Not checked:* a CardputerZero -- the control's write,
+the jack's microphone through LIN2, the 6 dB, and that putting PGAL back
+leaves other apps as they were.
+
 ## The `umode` branch
 
 The analyzer built for a box. It runs in RISC-V user mode, in one block

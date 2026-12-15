@@ -67,9 +67,14 @@ one, takes the next:
    Host*.
 2. **bt -- a Bluetooth headset's microphone**, through BlueZ: a
    PulseAudio or PipeWire source, or bluez-alsa's.
-3. **mic or built-in -- the system's default capture device**, the
-   ES8389: *mic* while something is in the 3.5 mm jack, *built-in*, the
-   board's MEMS microphone, while nothing is.
+3. **built-in -- the board's MEMS microphone**, through the ES8389.
+4. **mic -- the jack's microphone**, through the ES8389, offered only
+   while something is in the 3.5 mm jack, and only by key 6: headphones
+   without a microphone would give silence.
+
+Built-in and mic are one codec: key 6 sets its `PGAL Select` to `Line
+1P` or `Line 2P`, and puts it back as found when the app exits. Only
+the codec's left channel is used; its right is on a grounded input.
 
 Inputs are looked for every two seconds, so plugging one in, pairing
 one, or taking one away is picked up. A choice made with key 6 holds
@@ -117,14 +122,17 @@ slow=no
 
 [audio]
 # HP_DET, the jack's plug detection (CM0 GPIO 17), and its level with a
-# plug in -- read only when no driver reports the jack itself
+# plug in -- only if no driver reports the jack (on the board one does,
+# "ES8389-Audio Headphones", and holds the GPIO)
 jack_gpio=17
 jack_level=high
 ```
 
-How the jack is read is in the log at start (`journalctl` or the
-terminal): a driver's jack switch if there is one, else GPIO 17. If key 6
-says *mic* with nothing in the jack, set `jack_level=low`.
+How the jack is read is in the log at start: on the board, the driver's
+switch, `/dev/input/event*` named "ES8389-Audio Headphones" (reading it
+needs the `input` group). `libgpiod` 2's `gpioget -c gpiochip0 17`
+cannot read GPIO 17 there: the driver holds it as "Headphone
+detection".
 
 In the simulator:
 
@@ -176,12 +184,12 @@ simulator once per picture with a made-up signal and keys typed by
 | <img src="./screenshot/lothesome-bars.png" alt="BARS on a chord" width="320" /><br>BARS on a chord | <img src="./screenshot/lothesome-oct.png" alt="1/3 OCT on pink noise, Slow" width="320" /><br>1/3 OCT on pink noise, Slow |
 | <img src="./screenshot/lothesome-fall.png" alt="FALL on a sweep" width="320" /><br>FALL on a sweep | <img src="./screenshot/lothesome-view-key.png" alt="4: the next view" width="320" /><br>4: the next view |
 | <img src="./screenshot/lothesome-input-uac.png" alt="6: a USB microphone in use" width="320" /><br>6: a USB microphone in use | <img src="./screenshot/lothesome-input-bt.png" alt="6 pressed: a Bluetooth headset" width="320" /><br>6 pressed: a Bluetooth headset |
-| <img src="./screenshot/lothesome-input-mic.png" alt="6 again: the headset in the jack" width="320" /><br>6 again: the headset in the jack | <img src="./screenshot/lothesome-meter.png" alt="7: the meter page" width="320" /><br>7: the meter page |
-| <img src="./screenshot/lothesome-settings.png" alt="8: the settings" width="320" /><br>8: the settings | <img src="./screenshot/lothesome-settings-lang.png" alt="A language chosen there" width="320" /><br>A language chosen there |
-| <img src="./screenshot/lothesome-reset.png" alt="Enter held: the meter reset" width="320" /><br>Enter held: the meter reset | <img src="./screenshot/lothesome-usb-off.png" alt="The Host/Slave switch at Slave" width="320" /><br>The Host/Slave switch at Slave |
-| <img src="./screenshot/lothesome-help.png" alt="HELP" width="320" /><br>HELP | <img src="./screenshot/lothesome-help-meter.png" alt="HELP on the meter page" width="320" /><br>HELP on the meter page |
-| <img src="./screenshot/lothesome-help-settings.png" alt="HELP in the settings" width="320" /><br>HELP in the settings | <img src="./screenshot/lothesome-ja.png" alt="Japanese" width="320" /><br>Japanese |
-| <img src="./screenshot/lothesome-fr.png" alt="The settings in French" width="320" /><br>The settings in French |  |
+| <img src="./screenshot/lothesome-input-builtin.png" alt="6 again: the built-in microphone" width="320" /><br>6 again: the built-in microphone | <img src="./screenshot/lothesome-input-mic.png" alt="6 again, a headset in the jack: its microphone" width="320" /><br>6 again, a headset in the jack: its microphone |
+| <img src="./screenshot/lothesome-meter.png" alt="7: the meter page" width="320" /><br>7: the meter page | <img src="./screenshot/lothesome-settings.png" alt="8: the settings" width="320" /><br>8: the settings |
+| <img src="./screenshot/lothesome-settings-lang.png" alt="A language chosen there" width="320" /><br>A language chosen there | <img src="./screenshot/lothesome-reset.png" alt="Enter held: the meter reset" width="320" /><br>Enter held: the meter reset |
+| <img src="./screenshot/lothesome-usb-off.png" alt="The Host/Slave switch at Slave" width="320" /><br>The Host/Slave switch at Slave | <img src="./screenshot/lothesome-help.png" alt="HELP" width="320" /><br>HELP |
+| <img src="./screenshot/lothesome-help-meter.png" alt="HELP on the meter page" width="320" /><br>HELP on the meter page | <img src="./screenshot/lothesome-help-settings.png" alt="HELP in the settings" width="320" /><br>HELP in the settings |
+| <img src="./screenshot/lothesome-ja.png" alt="Japanese" width="320" /><br>Japanese | <img src="./screenshot/lothesome-fr.png" alt="The settings in French" width="320" /><br>The settings in French |
 
 ## Building
 
