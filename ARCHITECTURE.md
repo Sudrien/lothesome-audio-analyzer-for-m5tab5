@@ -818,7 +818,7 @@ It lets the web flasher (another-webflasher-for-m5tab5), or anyone with
 a copy, tell a build of this repository from a file with the same name:
 
     gh attestation verify lothesome_<tag>_audio_analyzer_for_m5tab5_standalone.bin \
-        --repo Sudrien/lothesome-audio-analyzer-for-m5tab5
+        --repo Sudrien/lothesome-audio-analyzer
 
 Every run attests, a manual one without a release included. The job
 gains `id-token: write` and `attestations: write`. Releases before this
@@ -1625,6 +1625,26 @@ Tab5 greys only what a source cannot hear, which this is not.
 *Checked:* the datasheet's page 4, read from the PDF. *Not checked:*
 the response through the board -- its port, the case, C125 and the
 codec's own high-pass filter -- which only a measurement would give.
+
+### 0066 -- the repository renamed: lothesome-audio-analyzer
+
+The repository is now `Sudrien/lothesome-audio-analyzer`, without
+"-for-m5tab5", since it holds the CardputerZero's app too. GitHub
+redirects the old name, but what names the repository says the new one:
+the settings' line beside "Libraries" (`analyzer.c`), the CardputerZero
+package's `source_repo` (`app-builder.json`), and the `gh attestation
+verify --repo` lines in both workflows and in 0035's entry above, which
+is an instruction to copy. The README's first line names both boards.
+
+Unchanged: the Tab5's file names -- `lothesome_<tag>_audio_analyzer_for_m5tab5*`,
+the CMake project -- which name that build, not the repository, and
+which a launcher or the web flasher may look for; and
+feckless-libs-for-m5tab5, another repository.
+
+*Checked:* `make -C m5tab5/test`; the CardputerZero package with the new
+`source_repo` through the template's validator. *Not checked:* the
+Tab5's settings drawn with the new line (`test/render` needs an
+`idf.py build`), though it is 12 characters shorter than the old.
 
 ## The `umode` branch
 

@@ -713,7 +713,7 @@ static void draw_settings(void)
     hline(0, y, LAND_W - SET_SCROLL_W, COL_BASE);
     land_text(SET_LEFT, y + 20, _("Libraries"), LABEL_SCALE, COL_LABEL);
     land_text(SET_LEFT + land_text_w(_("Libraries"), LABEL_SCALE) + 30, y + 20,
-              "github.com/Sudrien/lothesome-audio-analyzer-for-m5tab5", LABEL_SCALE, COL_BASE);
+              "github.com/Sudrien/lothesome-audio-analyzer", LABEL_SCALE, COL_BASE);
     y += SET_LIBS_HEAD_H;
     for (int i = 0; i < LIBVERSIONS_COUNT && y < LAND_H; i++, y += LIC_LINE) {
         if (y + LIC_LINE <= SET_HEAD_H) continue;

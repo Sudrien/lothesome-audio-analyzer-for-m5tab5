@@ -101,7 +101,7 @@ jobs:
       # the repository, not in the files: the .bins are byte for byte
       # what they were and flash as before. Every run attests, not only
       # a release, so a downloaded artifact can be checked too:
-      #   gh attestation verify <file> --repo Sudrien/lothesome-audio-analyzer-for-m5tab5
+      #   gh attestation verify <file> --repo Sudrien/lothesome-audio-analyzer
       - name: Attest build provenance
         uses: actions/attest-build-provenance@v2
         with:

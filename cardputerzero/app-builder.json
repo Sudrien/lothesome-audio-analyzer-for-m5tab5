@@ -20,7 +20,7 @@
     ],
     "icon": "assets/images/lothesome.png",
     "license": "MIT",
-    "source_repo": "https://github.com/Sudrien/lothesome-audio-analyzer-for-m5tab5",
+    "source_repo": "https://github.com/Sudrien/lothesome-audio-analyzer",
     "author": {
       "github": "Sudrien",
       "display_name": "Sudrien"

@@ -185,7 +185,7 @@ jobs:
 
       # As main.yml: a signed record that this .deb, by its SHA-256, was
       # built here from this commit:
-      #   gh attestation verify <file> --repo Sudrien/lothesome-audio-analyzer-for-m5tab5
+      #   gh attestation verify <file> --repo Sudrien/lothesome-audio-analyzer
       # Not on a pull request from a fork, which cannot be given the
       # permissions.
       - name: Attest build provenance

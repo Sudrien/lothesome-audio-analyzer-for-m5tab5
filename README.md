@@ -1,7 +1,8 @@
 # Lothesome Audio Analyzer *for M5Tab5 and CardputerZero*
 
-A live audio analyzer for the M5Stack Tab5: spectrum from 20 Hz to the
-source's Nyquist, a 1/3-octave RTA, a waterfall, and a sound level meter.
+A live audio analyzer for the M5Stack Tab5 and CardputerZero: spectrum
+from 20 Hz to the source's Nyquist, a 1/3-octave RTA, a waterfall, and a
+sound level meter.
 
 ![The analyzer's screen, rendered on a host](docs/mockup.png)
 
