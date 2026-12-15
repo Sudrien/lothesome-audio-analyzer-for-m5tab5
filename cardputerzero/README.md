@@ -42,8 +42,8 @@ end and the Host/Slave check want a board.
 - **The meter page** (7) -- LAeq large, LAFmax, LCpeak and the time
   under it, then what is being listened to: the source, its rate and
   channels, the FFT's resolution, the Host/Slave switch.
-- **Settings** (8) -- the view, Fast/Slow, the theme, the language, and
-  a meter reset. Everything there is kept across restarts.
+- **Settings** (8) -- the view, Fast/Slow, the language, and a meter
+  reset. Everything there is kept across restarts.
 - The Tab5's seven languages -- English, 简体中文, 日本語, Español,
   Português, Français, Italiano -- `LANG`'s as the app was started, or
   one chosen in the settings, as the Tab5 chooses it.
@@ -81,7 +81,6 @@ language, the same five on every page; the page's own key is lit.
 | --- | --- |
 | 4 | The view: BARS, 1/3 OCT, FALL. The word says which is shown; a press shows the next. From another page, back to the analyzer |
 | 5 | Fast or Slow, the 1/3 octaves' time weighting. The word says which it is |
-| 6 | Day or night. The word says which it is |
 | 7 | LAeq: the meter page, and from it back |
 | 8 | Settings, and from them back |
 | Hold Enter 3 s | Reset the meter, on the analyzer and the meter page. A press alone does not, so a stray key can't wipe a measurement |
@@ -98,7 +97,6 @@ here (the same file); the app writes what the keys change to
 
 ```ini
 [application]
-dark_mode=yes
 # auto (LANG's), or en, zh-CN, ja, es, pt, fr, it
 language=auto
 
@@ -156,14 +154,12 @@ simulator once per picture with a made-up signal and keys typed by
 | | |
 | --- | --- |
 | <img src="./screenshot/lothesome-bars.png" alt="BARS on a chord" width="320" /><br>BARS on a chord | <img src="./screenshot/lothesome-oct.png" alt="1/3 OCT on pink noise, Slow" width="320" /><br>1/3 OCT on pink noise, Slow |
-| <img src="./screenshot/lothesome-fall.png" alt="FALL on a sweep" width="320" /><br>FALL on a sweep | <img src="./screenshot/lothesome-bars-light.png" alt="Day" width="320" /><br>Day |
-| <img src="./screenshot/lothesome-oct-light.png" alt="1/3 OCT by day" width="320" /><br>1/3 OCT by day | <img src="./screenshot/lothesome-view-key.png" alt="4: the next view" width="320" /><br>4: the next view |
-| <img src="./screenshot/lothesome-meter.png" alt="7: the meter page" width="320" /><br>7: the meter page | <img src="./screenshot/lothesome-meter-light.png" alt="The meter page by day" width="320" /><br>The meter page by day |
-| <img src="./screenshot/lothesome-settings.png" alt="8: the settings" width="320" /><br>8: the settings | <img src="./screenshot/lothesome-settings-lang.png" alt="A language chosen there" width="320" /><br>A language chosen there |
-| <img src="./screenshot/lothesome-reset.png" alt="Enter held: the meter reset" width="320" /><br>Enter held: the meter reset | <img src="./screenshot/lothesome-usb-off.png" alt="The Host/Slave switch at Slave" width="320" /><br>The Host/Slave switch at Slave |
-| <img src="./screenshot/lothesome-help.png" alt="HELP" width="320" /><br>HELP | <img src="./screenshot/lothesome-help-meter.png" alt="HELP on the meter page" width="320" /><br>HELP on the meter page |
-| <img src="./screenshot/lothesome-help-settings.png" alt="HELP in the settings" width="320" /><br>HELP in the settings | <img src="./screenshot/lothesome-ja.png" alt="Japanese" width="320" /><br>Japanese |
-| <img src="./screenshot/lothesome-fr.png" alt="The settings in French" width="320" /><br>The settings in French |  |
+| <img src="./screenshot/lothesome-fall.png" alt="FALL on a sweep" width="320" /><br>FALL on a sweep | <img src="./screenshot/lothesome-view-key.png" alt="4: the next view" width="320" /><br>4: the next view |
+| <img src="./screenshot/lothesome-meter.png" alt="7: the meter page" width="320" /><br>7: the meter page | <img src="./screenshot/lothesome-settings.png" alt="8: the settings" width="320" /><br>8: the settings |
+| <img src="./screenshot/lothesome-settings-lang.png" alt="A language chosen there" width="320" /><br>A language chosen there | <img src="./screenshot/lothesome-reset.png" alt="Enter held: the meter reset" width="320" /><br>Enter held: the meter reset |
+| <img src="./screenshot/lothesome-usb-off.png" alt="The Host/Slave switch at Slave" width="320" /><br>The Host/Slave switch at Slave | <img src="./screenshot/lothesome-help.png" alt="HELP" width="320" /><br>HELP |
+| <img src="./screenshot/lothesome-help-meter.png" alt="HELP on the meter page" width="320" /><br>HELP on the meter page | <img src="./screenshot/lothesome-help-settings.png" alt="HELP in the settings" width="320" /><br>HELP in the settings |
+| <img src="./screenshot/lothesome-ja.png" alt="Japanese" width="320" /><br>Japanese | <img src="./screenshot/lothesome-fr.png" alt="The settings in French" width="320" /><br>The settings in French |
 
 ## Building
 

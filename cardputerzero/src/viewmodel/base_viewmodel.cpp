@@ -60,11 +60,6 @@ void BaseViewModel::set_dark_mode(bool enabled) {
     publish_all();
 }
 
-void BaseViewModel::toggle_dark_mode() {
-    model_.toggle_dark_mode();
-    publish_all();
-}
-
 model::AppPage BaseViewModel::current_page() const { return model_.current_page(); }
 
 void BaseViewModel::show_page(model::AppPage page) {

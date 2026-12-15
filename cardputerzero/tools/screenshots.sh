@@ -27,7 +27,8 @@ trap 'rm -rf "$scratch"' EXIT
 mkdir -p "$scratch/slave/usb1"
 echo 09 > "$scratch/slave/usb1/bDeviceClass"
 
-# shot NAME AFTER_MS SIGNAL KEYS [dark|light] [view] [slow] [lang] [sysfs]
+# shot NAME AFTER_MS SIGNAL KEYS [dark] [view] [slow] [lang] [sysfs]  (dark: the old
+# dark_mode= line, which the app now ignores: night is all there is, 0059)
 shot() {
     name=$1 after=$2 signal=$3 keys=$4 theme=${5:-dark} view=${6:-bars} slow=${7:-no} lang=${8:-C} sysfs=${9:-}
     home=$scratch/$name
@@ -62,12 +63,9 @@ w='\w\w\w\w\w'      # two seconds of nothing, for a page to settle
 shot bars         4000 chord ''
 shot oct          6000 pink  ''      dark oct yes
 shot fall         11500 sweep ''     dark fall
-shot bars-light   4000 chord ''      light
-shot oct-light    4000 chord ''      light oct
 shot view-key     5000 chord "4$w"
 # 7: the meter's readings large, and the details
 shot meter        5000 pink  "7$w"
-shot meter-light  5000 chord "7$w"   light
 # 8: the settings, and a language chosen there
 shot settings     4500 chord "8$w"
 shot settings-lang 7000 chord "8\\d\\d\\d\\n\\n$w"
@@ -80,4 +78,4 @@ shot help-settings 4500 chord "8\\h$w"
 shot usb-off      4000 chord ''      dark bars no C "$scratch/slave"
 # Two of the other languages
 shot ja           4000 chord ''      dark oct no ja_JP.UTF-8
-shot fr           4500 chord "8$w"   light bars no fr_FR.UTF-8
+shot fr           4500 chord "8$w"   dark bars no fr_FR.UTF-8

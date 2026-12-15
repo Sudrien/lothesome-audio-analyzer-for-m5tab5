@@ -1354,6 +1354,27 @@ page and not a black block.
 CardputerZero -- the clock, battery and Wi-Fi there, which the desktop
 fakes.
 
+### 0059 -- night only; the clock's and battery's tabs dimmed
+
+**Day is gone.** The app is night only, as the Store and Updoit are: key
+6 has no word and does nothing, the settings have no theme row, the help
+says 5 for Fast or Slow alone, and `dark_mode=` is no longer written. An
+older config's `dark_mode=` line is still read without error, and
+ignored. 0058's paper and its waterfall by day go with it: the graph's
+palette is the one, `ad_palette(void)`, and the waterfall is the Tab5's
+inferno. The template's light colours stay in ui_const.h, unused, for
+its theme code.
+
+**The tabs are dimmer.** The clock's and battery's tabs are the Store's
+art (0058), and beside the analyzer's black they read bright: drawn at
+55 % over the black bar now, about as bright as the gold title. Updoit
+draws the same art at full strength, as the Store does, so these are
+darker than theirs.
+
+*Checked:* ctest; the simulator on every page (`tools/screenshots.sh`,
+the day pictures gone), and a config with `dark_mode=no` starting at
+night. *Not checked:* a CardputerZero.
+
 ## The `umode` branch
 
 The analyzer built for a box. It runs in RISC-V user mode, in one block

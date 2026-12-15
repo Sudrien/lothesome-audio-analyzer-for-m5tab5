@@ -114,7 +114,7 @@ void NavBar::create_icon_buttons() {
  *   4  the view: BARS, 1/3 OCT, FALL -- the word says which is shown,
  *      a press shows the next (from another page, the analyzer again)
  *   5  Fast or Slow, the 1/3 octaves' weighting -- says which it is
- *   6  day or night -- says which it is, as 4 and 5 do (0056)
+ *   6  nothing: the theme it switched is gone with day (0059)
  *   7  LAeq: the meter's readings large, and what is being listened to
  *   8  the settings
  *
@@ -127,7 +127,7 @@ void NavBar::update_icon_buttons() {
     const std::array<IconSpec, 5> keys = {{
         {view_word, view_cb},
         {view_model_.slow() ? _("slow") : _("fast"), toggle_slow_cb},
-        {view_model_.is_dark_mode() ? _("night") : _("day"), toggle_theme_cb},
+        {"", nullptr},
         {same("LAeq"), meter_cb},
         {_("settings"), settings_cb},
     }};
@@ -136,7 +136,7 @@ void NavBar::update_icon_buttons() {
 
     platform::set_nav_shortcut_mode(false);
 
-    static const lv_event_cb_t kAll[] = {view_cb, toggle_slow_cb, toggle_theme_cb, meter_cb, settings_cb};
+    static const lv_event_cb_t kAll[] = {view_cb, toggle_slow_cb, meter_cb, settings_cb};
     for (size_t i = 0; i < icon_buttons_.size(); ++i) {
         auto& button = icon_buttons_[i];
         if (!button || !button->root()) {
@@ -145,6 +145,10 @@ void NavBar::update_icon_buttons() {
         button->set_text(keys[i].text);
         for (auto cb : kAll) {
             lv_obj_remove_event_cb(button->root(), cb);
+        }
+        if (!keys[i].click_cb) {
+            lv_obj_add_flag(button->root(), LV_OBJ_FLAG_HIDDEN);   /* a key with nothing to do */
+            continue;
         }
         lv_obj_remove_flag(button->root(), LV_OBJ_FLAG_HIDDEN);
         lv_obj_add_event_cb(button->root(), keys[i].click_cb, LV_EVENT_CLICKED, &view_model_);
@@ -173,10 +177,6 @@ void NavBar::view_cb(lv_event_t* event) {
 
 void NavBar::toggle_slow_cb(lv_event_t* event) {
     if (auto* vm = vm_of(event)) vm->toggle_slow();
-}
-
-void NavBar::toggle_theme_cb(lv_event_t* event) {
-    if (auto* vm = vm_of(event)) vm->toggle_dark_mode();
 }
 
 void NavBar::meter_cb(lv_event_t* event) {

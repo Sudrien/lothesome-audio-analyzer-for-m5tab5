@@ -65,7 +65,6 @@ public:
 
     bool is_dark_mode() const;
     void set_dark_mode(bool enabled);
-    void toggle_dark_mode();
 
     model::AppPage current_page() const;
     void show_page(model::AppPage page);

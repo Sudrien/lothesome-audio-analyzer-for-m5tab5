@@ -5,7 +5,6 @@
  *
  *   view            bars / 1/3 oct / fall        (4 as well)
  *   1/3 oct         fast / slow                  (5 as well)
- *   theme           day / night                  (6 as well)
  *   language        LANG's / each of the seven   (the Tab5's row)
  *   meter           Enter resets it              (Enter held elsewhere)
  *
@@ -45,7 +44,7 @@ public:
     static void apply_language(int choice);
 
 private:
-    enum Row { kView = 0, kWeighting, kTheme, kLanguage, kMeter, kRowCount };
+    enum Row { kView = 0, kWeighting, kLanguage, kMeter, kRowCount };
 
     void change();
     void publish();
@@ -55,7 +54,7 @@ private:
     viewmodel::BaseViewModel& view_model_;
     int selected_{0};
     bool reset_done_{false};
-    lv_observer_t* observers_[5]{};
+    lv_observer_t* observers_[4]{};
 };
 
 } // namespace app

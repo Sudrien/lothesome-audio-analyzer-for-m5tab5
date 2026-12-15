@@ -98,8 +98,8 @@ std::string writable_config_path() {
 #endif
 }
 
-/* The theme, the view and Fast/Slow, written to the user's copy as they
- * change, as the Tab5 keeps its language across a power-off. */
+/* The view, Fast/Slow and the language, written to the user's copy as
+ * they change, as the Tab5 keeps its language across a power-off. */
 struct Persistence {
     std::string path;
     viewmodel::BaseViewModel* view_model;
@@ -113,11 +113,10 @@ void persist_observer(lv_observer_t* observer, lv_subject_t* subject) {
         return;
     }
     ApplicationConfig now;
-    now.dark_mode = p->view_model->is_dark_mode();
     now.view = static_cast<int>(p->view_model->view());
     now.slow = p->view_model->slow();
     now.language = p->view_model->language();
-    if (now.dark_mode == p->last.dark_mode && now.view == p->last.view && now.slow == p->last.slow &&
+    if (now.view == p->last.view && now.slow == p->last.slow &&
         now.language == p->last.language) {
         return;
     }
@@ -360,7 +359,6 @@ int Application::run() {
             }
         }
     }
-    view_model.set_dark_mode(config.dark_mode);
     view_model.set_view(static_cast<model::View>(config.view));
     view_model.set_slow(config.slow);
     /* A language chosen on the settings page, over LANG's. */
@@ -407,7 +405,6 @@ int Application::run() {
     ShortcutController shortcuts(view_model, assets, settings);
 
     Persistence persistence{user_config_path, &view_model, config};
-    auto* dark_observer = lv_subject_add_observer(view_model.dark_mode_subject(), persist_observer, &persistence);
     auto* view_observer = lv_subject_add_observer(view_model.view_subject(), persist_observer, &persistence);
     auto* slow_observer = lv_subject_add_observer(view_model.slow_subject(), persist_observer, &persistence);
     auto* language_observer = lv_subject_add_observer(view_model.language_subject(), persist_observer, &persistence);
@@ -468,7 +465,7 @@ int Application::run() {
         }
     }
 
-    for (auto* o : {quit_observer, dark_observer, view_observer, slow_observer, language_observer}) {
+    for (auto* o : {quit_observer, view_observer, slow_observer, language_observer}) {
         if (o) {
             lv_observer_remove(o);
         }

@@ -95,7 +95,9 @@ bool load_application_config(const std::string& path,
         const auto key = lowercase(trim(line.substr(0, separator)));
         const auto value = trim(line.substr(separator + 1));
         if (section == "application" && key == "dark_mode") {
-            if (!parse_bool(value, config.dark_mode)) {
+            /* Day is gone (0059); an older file's line is still valid. */
+            bool ignored = true;
+            if (!parse_bool(value, ignored)) {
                 error = "invalid dark_mode value at line " + std::to_string(line_number);
                 return false;
             }
@@ -244,8 +246,7 @@ bool save_application_config(const std::string& path,
                              std::string& error) {
     static const char* const kViews[] = {"bars", "oct", "fall"};
     return save_config_values(path,
-                              {{"application", "dark_mode", config.dark_mode ? "yes" : "no"},
-                               {"application", "language",
+                              {{"application", "language",
                                 config.language >= 0 && config.language < I18N_LANG_COUNT
                                     ? i18n_lang_code(static_cast<i18n_lang_t>(config.language))
                                     : "auto"},

@@ -11,8 +11,6 @@ en:
     "1/3 oct": ~
     # app/settings_page.cpp
     "4 on the analyzer as well.": ~
-    # app/settings_page.cpp
-    "6 as well.": ~
     # view/widgets/help_popup.cpp
     "ANALYZER": ~
     # view/widgets/help_popup.cpp
@@ -42,7 +40,7 @@ en:
     # app/settings_page.cpp
     "Fast 125 ms, slow 1 s. 5 as well.": ~
     # view/widgets/help_popup.cpp
-    "Fast or slow / day or night": ~
+    "Fast or slow": ~
     # view/widgets/help_popup.cpp
     "HELP / ESC  Close   PRSC  Screenshot": ~
     # view/widgets/help_popup.cpp
@@ -71,8 +69,6 @@ en:
     "Scroll": ~
     # app/settings_page.cpp
     "System: the language LANG names.": ~
-    # app/settings_page.cpp
-    "Theme": ~
     # app/analyzer_controller.cpp
     "USB off: switch to Host": ~
     # app/analyzer_controller.cpp
@@ -86,13 +82,9 @@ en:
     # app/analyzer_controller.cpp
     "dB re a full-scale sine, not dB SPL.": ~
     # app/settings_page.cpp, view/widgets/navbar.cpp
-    "day": ~
-    # app/settings_page.cpp, view/widgets/navbar.cpp
     "fall": ~
     # app/settings_page.cpp, view/widgets/navbar.cpp
     "fast": ~
-    # app/settings_page.cpp, view/widgets/navbar.cpp
-    "night": ~
     # app/analyzer_controller.cpp
     "no microphone": ~
     # app/analyzer_controller.cpp

@@ -83,7 +83,8 @@ bool AnalyzerController::compose(uint16_t* px, int w, int h, int view, bool dark
         return false;
     }
     canvas_t c{px, w, h};
-    const ad_palette_t palette = ad_palette(dark);
+    const ad_palette_t palette = ad_palette();
+    (void)dark;    /* night only (0059) */
     ad_draw(&c, engine_, static_cast<ae_view_t>(view), &palette);
     return true;
 }

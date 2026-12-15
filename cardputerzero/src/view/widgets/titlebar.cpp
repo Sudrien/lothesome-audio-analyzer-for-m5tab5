@@ -36,6 +36,7 @@ constexpr uint32_t kCharging = 0xFFF2A8;
 constexpr std::array<int, 4> kWifiHeights = {6, 9, 12, 15};
 constexpr std::array<int, 4> kWifiThresholds = {1, 30, 60, 80};
 constexpr int kLowBattery = 3;    /* below this, the battery blinks */
+constexpr lv_opa_t kTabOpacity = 140;   /* src: chosen, 55 %: the tabs' brightness (0059) */
 
 static_assert(kBarHeight == view::kTitleBarHeight, "theme.h's title bar is the Store's 20 px");
 
@@ -46,6 +47,9 @@ lv_obj_t* status_tab(lv_obj_t* parent, const lv_image_dsc_t* background, int wid
     lv_obj_remove_style_all(tab);
     lv_obj_set_size(tab, width, kBarHeight);
     lv_obj_set_style_bg_image_src(tab, background, 0);
+    /* The Store's art at full strength reads bright beside the analyzer's
+     * black (0059): at 55 % over the black bar, as dark as the gold. */
+    lv_obj_set_style_bg_image_opa(tab, kTabOpacity, 0);
     lv_obj_clear_flag(tab, LV_OBJ_FLAG_SCROLLABLE);
     *label = lv_label_create(tab);
     lv_obj_center(*label);

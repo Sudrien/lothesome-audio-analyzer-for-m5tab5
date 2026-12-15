@@ -11,8 +11,6 @@ es:
     "1/3 oct": "1/3 oct"
     # app/settings_page.cpp
     "4 on the analyzer as well.": "También 4 en el analizador."
-    # app/settings_page.cpp
-    "6 as well.": "También 6."
     # view/widgets/help_popup.cpp
     "ANALYZER": "ANALIZADOR"
     # view/widgets/help_popup.cpp
@@ -42,7 +40,7 @@ es:
     # app/settings_page.cpp
     "Fast 125 ms, slow 1 s. 5 as well.": "Rápido 125 ms, lento 1 s. También 5."
     # view/widgets/help_popup.cpp
-    "Fast or slow / day or night": "Rápido o lento / día o noche"
+    "Fast or slow": "Rápido o lento"
     # view/widgets/help_popup.cpp
     "HELP / ESC  Close   PRSC  Screenshot": "HELP / ESC  Cerrar   PRSC  Captura"
     # view/widgets/help_popup.cpp
@@ -71,8 +69,6 @@ es:
     "Scroll": "Desplazar"
     # app/settings_page.cpp
     "System: the language LANG names.": "Sistema: el idioma de LANG."
-    # app/settings_page.cpp
-    "Theme": "Tema"
     # app/analyzer_controller.cpp
     "USB off: switch to Host": "USB apagado: interruptor a Host"
     # app/analyzer_controller.cpp
@@ -86,13 +82,9 @@ es:
     # app/analyzer_controller.cpp
     "dB re a full-scale sine, not dB SPL.": "dB respecto a un seno a fondo de escala, no dB SPL."
     # app/settings_page.cpp, view/widgets/navbar.cpp
-    "day": "día"
-    # app/settings_page.cpp, view/widgets/navbar.cpp
     "fall": "cascada"
     # app/settings_page.cpp, view/widgets/navbar.cpp
     "fast": "rápido"
-    # app/settings_page.cpp, view/widgets/navbar.cpp
-    "night": "noche"
     # app/analyzer_controller.cpp
     "no microphone": "sin micrófono"
     # app/analyzer_controller.cpp

@@ -18,9 +18,8 @@ namespace app {
 SettingsPage::SettingsPage(viewmodel::BaseViewModel& view_model) : view_model_(view_model) {
     /* The keys and the page change rows from outside. */
     lv_subject_t* const watched[] = {view_model_.current_page_subject(), view_model_.view_subject(),
-                                     view_model_.slow_subject(), view_model_.dark_mode_subject(),
-                                     view_model_.language_subject()};
-    for (size_t i = 0; i < 5; ++i) {
+                                     view_model_.slow_subject(), view_model_.language_subject()};
+    for (size_t i = 0; i < 4; ++i) {
         observers_[i] = lv_subject_add_observer(watched[i], changed_cb, this);
     }
     publish();
@@ -70,9 +69,6 @@ void SettingsPage::change() {
         case kWeighting:
             view_model_.toggle_slow();
             break;
-        case kTheme:
-            view_model_.toggle_dark_mode();
-            break;
         case kLanguage: {
             /* LANG's, then each of the seven in the Tab5's order. */
             const int next = view_model_.language() + 1;
@@ -102,7 +98,6 @@ void SettingsPage::publish() {
     const std::array<std::string, kRowCount> rows = {
         tr::format("%s: %s", _("View"), view_word),
         tr::format("%s: %s", _("1/3 oct"), view_model_.slow() ? _("slow") : _("fast")),
-        tr::format("%s: %s", _("Theme"), view_model_.is_dark_mode() ? _("night") : _("day")),
         tr::format("%s: %s", _("Language"), language.c_str()),
         _("Reset the meter"),
     };
@@ -117,7 +112,6 @@ void SettingsPage::publish() {
     switch (selected_) {
         case kView: status = _("4 on the analyzer as well."); break;
         case kWeighting: status = _("Fast 125 ms, slow 1 s. 5 as well."); break;
-        case kTheme: status = _("6 as well."); break;
         case kLanguage: status = _("System: the language LANG names."); break;
         case kMeter: status = reset_done_ ? _("Meter reset") : _("Enter held 3 s on the analyzer as well."); break;
         default: break;

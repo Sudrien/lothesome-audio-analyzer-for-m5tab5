@@ -12,7 +12,7 @@
 namespace app {
 
 struct ApplicationConfig {
-    bool dark_mode = true;
+    /* dark_mode= is read and ignored: night is the only theme (0059). */
 
     /* [analyzer] -- written back to the user's copy as they change. */
     int view = 0;               /* view=bars|oct|fall (model::View) */

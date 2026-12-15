@@ -89,7 +89,7 @@ int main(int argc, char **argv)
     canvas_t c = { px, 320, 82 };
     ae_set_bars(e, ad_graph_w(c.w));
     ae_set_wf_rate(e, (float)ad_fall_rows(c.h) / 10.0f);
-    const ad_palette_t dark = ad_palette(true);
+    const ad_palette_t dark = ad_palette();
 
     /* A 1 kHz sine at -20 dBFS: the meter as spectrumtest's, the bars and
      * the 1 kHz band at its level. */
@@ -155,9 +155,8 @@ int main(int argc, char **argv)
     run(e, "chord", 48000.0, 3.0);
     ad_draw(&c, e, AE_VIEW_BARS, &dark);
     ppm(dir, "chord-bars", &c);
-    const ad_palette_t light = ad_palette(false);
-    ad_draw(&c, e, AE_VIEW_OCT, &light);
-    ppm(dir, "chord-oct-light", &c);
+    ad_draw(&c, e, AE_VIEW_OCT, &dark);
+    ppm(dir, "chord-oct", &c);
 
     ae_destroy(e);
     printf("lothesome_check: %d checks, %d failed\n", checks, failed);

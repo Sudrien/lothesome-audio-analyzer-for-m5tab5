@@ -23,7 +23,7 @@ typedef struct {
     uint16_t bg, grid, text, peak, partial;
 } ad_palette_t;
 
-ad_palette_t ad_palette(bool dark);
+ad_palette_t ad_palette(void);
 
 /* The graph's width for a canvas `w` wide: the bar count (ae_set_bars). */
 int  ad_graph_w(int w);
