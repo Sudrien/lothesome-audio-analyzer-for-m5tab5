@@ -50,6 +50,11 @@ public:
     /* The meter page: LAeq large, the other readings, and what the
      * analyzer is listening to, a line each. */
     lv_subject_t* big_subject();
+    /* Key 6 (0060): the input in use -- uac, bt, mic, built-in -- how many
+     * there are to choose between, and a bump per press. */
+    lv_subject_t* input_subject();
+    lv_subject_t* inputs_subject();
+    lv_subject_t* next_input_subject();
     lv_subject_t* readings_subject();
     lv_subject_t* details_subject();
     lv_subject_t* scroll_subject();         /* +1 down, -1 up, set per key press */
@@ -83,6 +88,8 @@ public:
     void set_source(const char* text, SourceState state);
     void set_clip(bool clip);
     void set_meter_page(const char* big, const char* readings, const char* details);
+    void set_input(const char* word, int inputs);
+    void request_next_input();
     void scroll(int direction);
     void settings_key(SettingsKey key);
     void set_settings(const char* rows, int selected, const char* status);
@@ -110,6 +117,9 @@ private:
     reactive::IntSubject source_state_subject_;
     reactive::BoolSubject clip_subject_;
     reactive::StringSubject<32> big_subject_;
+    reactive::StringSubject<24> input_subject_;
+    reactive::IntSubject inputs_subject_;
+    reactive::IntSubject next_input_subject_;
     reactive::StringSubject<96> readings_subject_;
     reactive::StringSubject<512> details_subject_;
     reactive::IntSubject scroll_subject_;

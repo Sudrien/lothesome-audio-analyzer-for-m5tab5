@@ -27,7 +27,7 @@ struct HelpRow {
 constexpr std::array<HelpRow, 5> kAnalyzerRows = {{
     {N_("HOLD ESC 3 s"), N_("Exit")},
     {"4", N_("Bars, 1/3 octave, waterfall")},
-    {"5", N_("Fast or slow")},
+    {"5 / 6", N_("Fast or slow / the input")},
     {"7 / 8", N_("LAeq and details / settings")},
     {N_("ENTER 3 s"), N_("Reset the meter")},
 }};

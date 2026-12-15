@@ -397,6 +397,8 @@ int Application::run() {
         options.usb_sysfs = sysfs;
         options.check_usb_switch = true;
     }
+    options.jack_gpio = config.jack_gpio;
+    options.jack_level = config.jack_level;
     AnalyzerController analyzer(view_model, options);
 
     ScreenManager screen_manager(view_model, assets, analyzer);

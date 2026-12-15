@@ -40,7 +40,7 @@ fr:
     # app/settings_page.cpp
     "Fast 125 ms, slow 1 s. 5 as well.": "Rapide 125 ms, lent 1 s. Aussi 5."
     # view/widgets/help_popup.cpp
-    "Fast or slow": "Rapide ou lent"
+    "Fast or slow / the input": "Rapide ou lent / entrée"
     # view/widgets/help_popup.cpp
     "HELP / ESC  Close   PRSC  Screenshot": "HELP / ESC  Fermer   PRSC  Capture"
     # view/widgets/help_popup.cpp
@@ -78,13 +78,19 @@ fr:
     # app/settings_page.cpp, view/widgets/navbar.cpp
     "bars": "barres"
     # app/analyzer_controller.cpp
-    "built-in mic or headset": "micro ou casque"
+    "built-in": "intégré"
+    # app/analyzer_controller.cpp
+    "built-in mic": "micro intégré"
     # app/analyzer_controller.cpp
     "dB re a full-scale sine, not dB SPL.": "dB par rapport à un sinus pleine échelle, pas dB SPL."
     # app/settings_page.cpp, view/widgets/navbar.cpp
     "fall": "cascade"
     # app/settings_page.cpp, view/widgets/navbar.cpp
     "fast": "rapide"
+    # app/analyzer_controller.cpp
+    "headset mic": "micro du casque"
+    # app/analyzer_controller.cpp
+    "mic": "micro"
     # app/analyzer_controller.cpp
     "no microphone": "pas de micro"
     # app/analyzer_controller.cpp
@@ -97,6 +103,8 @@ fr:
     "slow": "lent"
     # app/settings_page.cpp
     "system (%s)": "système (%s)"
+    # app/analyzer_controller.cpp
+    "test": "test"
     # app/analyzer_controller.cpp
     "test signal: %s": "signal de test : %s"
     # app/analyzer_controller.cpp

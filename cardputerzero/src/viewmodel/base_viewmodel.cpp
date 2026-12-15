@@ -20,6 +20,9 @@ BaseViewModel::BaseViewModel()
       source_state_subject_(static_cast<int>(SourceState::None)),
       clip_subject_(false),
       big_subject_(""),
+      input_subject_("--"),
+      inputs_subject_(0),
+      next_input_subject_(0),
       readings_subject_(""),
       details_subject_(""),
       scroll_subject_(0),
@@ -42,6 +45,9 @@ lv_subject_t* BaseViewModel::source_subject() { return source_subject_.native();
 lv_subject_t* BaseViewModel::source_state_subject() { return source_state_subject_.native(); }
 lv_subject_t* BaseViewModel::clip_subject() { return clip_subject_.native(); }
 lv_subject_t* BaseViewModel::big_subject() { return big_subject_.native(); }
+lv_subject_t* BaseViewModel::input_subject() { return input_subject_.native(); }
+lv_subject_t* BaseViewModel::inputs_subject() { return inputs_subject_.native(); }
+lv_subject_t* BaseViewModel::next_input_subject() { return next_input_subject_.native(); }
 lv_subject_t* BaseViewModel::readings_subject() { return readings_subject_.native(); }
 lv_subject_t* BaseViewModel::details_subject() { return details_subject_.native(); }
 lv_subject_t* BaseViewModel::scroll_subject() { return scroll_subject_.native(); }
@@ -120,6 +126,19 @@ void BaseViewModel::set_meter_page(const char* big, const char* readings, const 
     if (std::string_view(details_subject_.value()) != details) {
         details_subject_.set(details);
     }
+}
+
+void BaseViewModel::set_input(const char* word, int inputs) {
+    if (std::string_view(input_subject_.value()) != word) {
+        input_subject_.set(word);
+    }
+    if (lv_subject_get_int(inputs_subject_.native()) != inputs) {
+        inputs_subject_.set(inputs);
+    }
+}
+
+void BaseViewModel::request_next_input() {
+    next_input_subject_.set(lv_subject_get_int(next_input_subject_.native()) + 1);
 }
 
 void BaseViewModel::scroll(int direction) {

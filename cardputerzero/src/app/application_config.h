@@ -21,6 +21,11 @@ struct ApplicationConfig {
     /* [application] language=auto (LANG's), or en, zh-CN, ja, es, pt, fr,
      * it: viewmodel::kLanguageAuto or an i18n_lang_t. */
     int language = -1;
+
+    /* [audio] jack_gpio=17 and jack_level=high|low: HP_DET, and its level
+     * with a plug in (0060), when no driver reports the jack. */
+    int jack_gpio = 17;
+    int jack_level = 1;
 };
 
 bool load_application_config(const std::string& path,

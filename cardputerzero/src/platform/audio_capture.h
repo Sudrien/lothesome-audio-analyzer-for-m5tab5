@@ -8,7 +8,8 @@
  * capture_task() keeps it, here by miniaudio (which reaches ALSA through
  * dlopen, so nothing in the BSP links against it). A worker looks every
  * two seconds: a USB microphone that appears is taken, one that goes
- * away gives way to the default again.
+ * away gives way to the default again -- unless key 6 has chosen an
+ * input, which holds until that input goes away (0060).
  *
  * Every chunk goes to ae_feed() as mono at 24-bit scale. A source change
  * stops the old device before ae_begin() and starts the new one after,
@@ -34,6 +35,7 @@ enum class SourceKind {
     None,       /* no capture device at all */
     Default,    /* the system's default: built in, or the jack */
     Usb,
+    Bluetooth,  /* a headset's microphone, through BlueZ (0060) */
     Signal,     /* the simulator's LOTHESOME_SIGNAL */
 };
 
@@ -43,6 +45,7 @@ struct SourceInfo {
     uint32_t rate = 0;
     uint32_t channels = 0;      /* the device's own, before the mix to mono */
     std::string error;          /* why there is none, when there is none */
+    int inputs = 0;             /* how many key 6 can choose between (0060) */
 };
 
 class AudioCapture {
@@ -56,6 +59,10 @@ public:
     AudioCapture& operator=(const AudioCapture&) = delete;
 
     SourceInfo info() const;
+
+    /* Key 6 (0060): the next input -- the default, then each USB card --
+     * from the one open, kept until it goes away. Nothing with one. */
+    void next_input();
 
     /* Samples delivered since the start: the controller's "no sound"
      * check, when it stops moving. */
@@ -74,6 +81,7 @@ private:
     SourceInfo info_;
     std::atomic<uint64_t> frames_{0};
     std::atomic<bool> stop_{false};
+    std::atomic<bool> next_requested_{false};
     std::mutex wake_mutex_;
     std::condition_variable wake_;
     std::thread worker_;

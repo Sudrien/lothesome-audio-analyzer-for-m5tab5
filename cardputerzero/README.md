@@ -10,7 +10,7 @@ to the source's Nyquist, the 31 standard 1/3-octave bands, the last ten
 seconds as a waterfall, and a sound level meter.
 
 *The screenshots are the desktop simulator on made-up signals
-(`LOTHESOME_SIGNAL`), not a microphone. Every one is under
+(`LOTHESOME_SIGNAL`) or ALSA's silent null device, not a microphone. Every one is under
 [Screenshots](#screenshots).*
 
 It is built on [CardputerZero/template](https://github.com/CardputerZero/template),
@@ -56,16 +56,24 @@ MEMS microphone has not been measured.
 
 ## Sources
 
-The analyzer uses the first of these it finds, and names it on the line
-under the title:
+The analyzer uses the first of these it finds, names it on the line
+under the title, and key 6 says which kind it is -- and, with more than
+one, takes the next:
 
-1. **A USB microphone**, on the USB-A port or the right USB-C one. The
+1. **uac -- a USB microphone** (a USB Audio Class device), on the USB-A
+   port or the right USB-C one: a USB-C headset dongle counts. The
    **Host/Slave switch** on the left side must be at **Host**: at Slave
    the board's USB hub is cut off, and the line says *USB off: switch to
-   Host*. It is looked for every two seconds, so plugging one in or out
-   is picked up.
-2. **The system's default capture device**: the built-in MEMS microphone
-   through the ES8389, or a headset on the jack.
+   Host*.
+2. **bt -- a Bluetooth headset's microphone**, through BlueZ: a
+   PulseAudio or PipeWire source, or bluez-alsa's.
+3. **mic or built-in -- the system's default capture device**, the
+   ES8389: *mic* while something is in the 3.5 mm jack, *built-in*, the
+   board's MEMS microphone, while nothing is.
+
+Inputs are looked for every two seconds, so plugging one in, pairing
+one, or taking one away is picked up. A choice made with key 6 holds
+until that input goes away.
 
 Each source's own sample rate is used; the line shows it when it is not
 48 kHz. A stereo source is averaged to mono, as the Tab5's array is.
@@ -81,6 +89,7 @@ language, the same five on every page; the page's own key is lit.
 | --- | --- |
 | 4 | The view: BARS, 1/3 OCT, FALL. The word says which is shown; a press shows the next. From another page, back to the analyzer |
 | 5 | Fast or Slow, the 1/3 octaves' time weighting. The word says which it is |
+| 6 | The input in use: uac, bt, mic or built-in. With more than one, a press takes the next; with one, the word is dimmed |
 | 7 | LAeq: the meter page, and from it back |
 | 8 | Settings, and from them back |
 | Hold Enter 3 s | Reset the meter, on the analyzer and the meter page. A press alone does not, so a stray key can't wipe a measurement |
@@ -105,7 +114,17 @@ language=auto
 view=bars
 # the 1/3 octaves Slow (1 s) rather than Fast (125 ms)
 slow=no
+
+[audio]
+# HP_DET, the jack's plug detection (CM0 GPIO 17), and its level with a
+# plug in -- read only when no driver reports the jack itself
+jack_gpio=17
+jack_level=high
 ```
+
+How the jack is read is in the log at start (`journalctl` or the
+terminal): a driver's jack switch if there is one, else GPIO 17. If key 6
+says *mic* with nothing in the jack, set `jack_level=low`.
 
 In the simulator:
 
@@ -113,6 +132,7 @@ In the simulator:
   `sine:1000`, `sine:1000@-6` (dBFS), `pink`, `white`, `sweep`, `chord`,
   `silence` (`src/engine/test_signal.h`). Without it the simulator
   listens to the PC's default microphone.
+- `LOTHESOME_JACK=in` or `out` stands in for the jack.
 - `LOTHESOME_USB_SYSFS=<dir>` reads the Host/Slave switch from a made-up
   `/sys/bus/usb/devices` (a PC has no such switch, so it is not looked
   for otherwise).
@@ -155,11 +175,13 @@ simulator once per picture with a made-up signal and keys typed by
 | --- | --- |
 | <img src="./screenshot/lothesome-bars.png" alt="BARS on a chord" width="320" /><br>BARS on a chord | <img src="./screenshot/lothesome-oct.png" alt="1/3 OCT on pink noise, Slow" width="320" /><br>1/3 OCT on pink noise, Slow |
 | <img src="./screenshot/lothesome-fall.png" alt="FALL on a sweep" width="320" /><br>FALL on a sweep | <img src="./screenshot/lothesome-view-key.png" alt="4: the next view" width="320" /><br>4: the next view |
-| <img src="./screenshot/lothesome-meter.png" alt="7: the meter page" width="320" /><br>7: the meter page | <img src="./screenshot/lothesome-settings.png" alt="8: the settings" width="320" /><br>8: the settings |
-| <img src="./screenshot/lothesome-settings-lang.png" alt="A language chosen there" width="320" /><br>A language chosen there | <img src="./screenshot/lothesome-reset.png" alt="Enter held: the meter reset" width="320" /><br>Enter held: the meter reset |
-| <img src="./screenshot/lothesome-usb-off.png" alt="The Host/Slave switch at Slave" width="320" /><br>The Host/Slave switch at Slave | <img src="./screenshot/lothesome-help.png" alt="HELP" width="320" /><br>HELP |
-| <img src="./screenshot/lothesome-help-meter.png" alt="HELP on the meter page" width="320" /><br>HELP on the meter page | <img src="./screenshot/lothesome-help-settings.png" alt="HELP in the settings" width="320" /><br>HELP in the settings |
-| <img src="./screenshot/lothesome-ja.png" alt="Japanese" width="320" /><br>Japanese | <img src="./screenshot/lothesome-fr.png" alt="The settings in French" width="320" /><br>The settings in French |
+| <img src="./screenshot/lothesome-input-uac.png" alt="6: a USB microphone in use" width="320" /><br>6: a USB microphone in use | <img src="./screenshot/lothesome-input-bt.png" alt="6 pressed: a Bluetooth headset" width="320" /><br>6 pressed: a Bluetooth headset |
+| <img src="./screenshot/lothesome-input-mic.png" alt="6 again: the headset in the jack" width="320" /><br>6 again: the headset in the jack | <img src="./screenshot/lothesome-meter.png" alt="7: the meter page" width="320" /><br>7: the meter page |
+| <img src="./screenshot/lothesome-settings.png" alt="8: the settings" width="320" /><br>8: the settings | <img src="./screenshot/lothesome-settings-lang.png" alt="A language chosen there" width="320" /><br>A language chosen there |
+| <img src="./screenshot/lothesome-reset.png" alt="Enter held: the meter reset" width="320" /><br>Enter held: the meter reset | <img src="./screenshot/lothesome-usb-off.png" alt="The Host/Slave switch at Slave" width="320" /><br>The Host/Slave switch at Slave |
+| <img src="./screenshot/lothesome-help.png" alt="HELP" width="320" /><br>HELP | <img src="./screenshot/lothesome-help-meter.png" alt="HELP on the meter page" width="320" /><br>HELP on the meter page |
+| <img src="./screenshot/lothesome-help-settings.png" alt="HELP in the settings" width="320" /><br>HELP in the settings | <img src="./screenshot/lothesome-ja.png" alt="Japanese" width="320" /><br>Japanese |
+| <img src="./screenshot/lothesome-fr.png" alt="The settings in French" width="320" /><br>The settings in French |  |
 
 ## Building
 

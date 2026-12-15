@@ -56,6 +56,12 @@ NavBar::~NavBar() {
         lv_observer_remove(slow_observer_);
         slow_observer_ = nullptr;
     }
+    for (auto** o : {&input_observer_, &inputs_observer_}) {
+        if (*o) {
+            lv_observer_remove(*o);
+            *o = nullptr;
+        }
+    }
 }
 
 void NavBar::build() {
@@ -79,6 +85,8 @@ void NavBar::build() {
     theme_observer_ = reactive::observe_obj(core_obj_, view_model_.dark_mode_subject(), update_icons_cb, this);
     view_observer_ = reactive::observe_obj(core_obj_, view_model_.view_subject(), update_icons_cb, this);
     slow_observer_ = reactive::observe_obj(core_obj_, view_model_.slow_subject(), update_icons_cb, this);
+    input_observer_ = reactive::observe_obj(core_obj_, view_model_.input_subject(), update_icons_cb, this);
+    inputs_observer_ = reactive::observe_obj(core_obj_, view_model_.inputs_subject(), update_icons_cb, this);
     update_icon_buttons();
 }
 
@@ -114,7 +122,8 @@ void NavBar::create_icon_buttons() {
  *   4  the view: BARS, 1/3 OCT, FALL -- the word says which is shown,
  *      a press shows the next (from another page, the analyzer again)
  *   5  Fast or Slow, the 1/3 octaves' weighting -- says which it is
- *   6  nothing: the theme it switched is gone with day (0059)
+ *   6  the input in use: uac, bt, mic or built-in (0060); a press takes
+ *      the next, when there is more than one -- dimmed when there is not
  *   7  LAeq: the meter's readings large, and what is being listened to
  *   8  the settings
  *
@@ -127,7 +136,8 @@ void NavBar::update_icon_buttons() {
     const std::array<IconSpec, 5> keys = {{
         {view_word, view_cb},
         {view_model_.slow() ? _("slow") : _("fast"), toggle_slow_cb},
-        {"", nullptr},
+        {lv_subject_get_string(view_model_.input_subject()), input_cb,
+         lv_subject_get_int(view_model_.inputs_subject()) > 1},
         {same("LAeq"), meter_cb},
         {_("settings"), settings_cb},
     }};
@@ -136,7 +146,7 @@ void NavBar::update_icon_buttons() {
 
     platform::set_nav_shortcut_mode(false);
 
-    static const lv_event_cb_t kAll[] = {view_cb, toggle_slow_cb, meter_cb, settings_cb};
+    static const lv_event_cb_t kAll[] = {view_cb, toggle_slow_cb, input_cb, meter_cb, settings_cb};
     for (size_t i = 0; i < icon_buttons_.size(); ++i) {
         auto& button = icon_buttons_[i];
         if (!button || !button->root()) {
@@ -177,6 +187,13 @@ void NavBar::view_cb(lv_event_t* event) {
 
 void NavBar::toggle_slow_cb(lv_event_t* event) {
     if (auto* vm = vm_of(event)) vm->toggle_slow();
+}
+
+void NavBar::input_cb(lv_event_t* event) {
+    auto* vm = vm_of(event);
+    if (vm && lv_subject_get_int(vm->inputs_subject()) > 1) {
+        vm->request_next_input();
+    }
 }
 
 void NavBar::meter_cb(lv_event_t* event) {

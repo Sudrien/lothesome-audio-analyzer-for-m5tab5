@@ -32,6 +32,7 @@ private:
 
     static void view_cb(lv_event_t* event);
     static void toggle_slow_cb(lv_event_t* event);
+    static void input_cb(lv_event_t* event);
     static void meter_cb(lv_event_t* event);
     static void settings_cb(lv_event_t* event);
     static void update_icons_cb(lv_observer_t* observer, lv_subject_t* subject);
@@ -44,6 +45,8 @@ private:
     lv_observer_t* theme_observer_{nullptr};
     lv_observer_t* view_observer_{nullptr};
     lv_observer_t* slow_observer_{nullptr};
+    lv_observer_t* input_observer_{nullptr};     /* key 6's word */
+    lv_observer_t* inputs_observer_{nullptr};    /* and whether it does anything */
 };
 
 } // namespace view::widgets

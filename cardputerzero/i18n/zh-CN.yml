@@ -40,7 +40,7 @@ zh-CN:
     # app/settings_page.cpp
     "Fast 125 ms, slow 1 s. 5 as well.": "快 125 ms，慢 1 s。按 5 也可以。"
     # view/widgets/help_popup.cpp
-    "Fast or slow": "快或慢"
+    "Fast or slow / the input": "快或慢 / 输入"
     # view/widgets/help_popup.cpp
     "HELP / ESC  Close   PRSC  Screenshot": "HELP / ESC  关闭   PRSC  截图"
     # view/widgets/help_popup.cpp
@@ -78,13 +78,19 @@ zh-CN:
     # app/settings_page.cpp, view/widgets/navbar.cpp
     "bars": "柱状"
     # app/analyzer_controller.cpp
-    "built-in mic or headset": "内置麦克风或耳机"
+    "built-in": "内置"
+    # app/analyzer_controller.cpp
+    "built-in mic": "内置麦克风"
     # app/analyzer_controller.cpp
     "dB re a full-scale sine, not dB SPL.": "dB 相对满量程正弦波，不是 dB SPL。"
     # app/settings_page.cpp, view/widgets/navbar.cpp
     "fall": "瀑布"
     # app/settings_page.cpp, view/widgets/navbar.cpp
     "fast": "快"
+    # app/analyzer_controller.cpp
+    "headset mic": "耳机麦克风"
+    # app/analyzer_controller.cpp
+    "mic": "麦克风"
     # app/analyzer_controller.cpp
     "no microphone": "没有麦克风"
     # app/analyzer_controller.cpp
@@ -97,6 +103,8 @@ zh-CN:
     "slow": "慢"
     # app/settings_page.cpp
     "system (%s)": "系统（%s）"
+    # app/analyzer_controller.cpp
+    "test": "测试"
     # app/analyzer_controller.cpp
     "test signal: %s": "测试信号：%s"
     # app/analyzer_controller.cpp

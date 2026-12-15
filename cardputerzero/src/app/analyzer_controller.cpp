@@ -9,6 +9,7 @@
 #include "logger.h"
 #include "tr.h"
 
+#include <cctype>
 #include <cstdio>
 
 #include "spectrum.h"
@@ -34,6 +35,13 @@ constexpr float kFallSeconds = 10.0f;
  * the background) does not leap the ballistics. */
 constexpr float kMaxDt = 0.1f;
 
+bool lower_has(std::string s, const char* what) {
+    for (auto& ch : s) {
+        ch = static_cast<char>(std::tolower(static_cast<unsigned char>(ch)));
+    }
+    return s.find(what) != std::string::npos;
+}
+
 } // namespace
 
 AnalyzerController::AnalyzerController(viewmodel::BaseViewModel& view_model, const AnalyzerOptions& options)
@@ -44,7 +52,11 @@ AnalyzerController::AnalyzerController(viewmodel::BaseViewModel& view_model, con
     if (options_.check_usb_switch) {
         usb_switch_ = platform::usb_switch_state(options_.usb_sysfs);
     }
+    if (options_.signal.empty()) {
+        jack_ = std::make_unique<platform::Jack>(options_.jack_gpio, options_.jack_level);
+    }
     reset_observer_ = lv_subject_add_observer(view_model_.reset_subject(), reset_cb, this);
+    next_input_observer_ = lv_subject_add_observer(view_model_.next_input_subject(), next_input_cb, this);
     slow_observer_ = lv_subject_add_observer(view_model_.slow_subject(), slow_cb, this);
     timer_ = lv_timer_create(timer_cb, kTickMs, this);
     refresh_lines();
@@ -59,6 +71,9 @@ AnalyzerController::~AnalyzerController() {
     }
     if (slow_observer_) {
         lv_observer_remove(slow_observer_);
+    }
+    if (next_input_observer_) {
+        lv_observer_remove(next_input_observer_);
     }
     capture_.reset();       /* the writer stopped before the engine goes */
     ae_destroy(engine_);
@@ -109,7 +124,12 @@ void AnalyzerController::refresh_lines() {
             break;
         }
         case platform::SourceKind::Default:
-            text = _("built-in mic or headset");
+            /* The codec's input: a headset's microphone when something is
+             * in the jack, else the board's own (0060). */
+            text = jack_ && jack_->read() == platform::JackState::In ? _("headset mic") : _("built-in mic");
+            break;
+        case platform::SourceKind::Bluetooth:
+            text = lower_has(info.name, "bluetooth") ? info.name : tr::format("Bluetooth %s", info.name.c_str());
             break;
         case platform::SourceKind::Signal:
             text = tr::format(_("test signal: %s"), info.name.c_str());
@@ -119,6 +139,20 @@ void AnalyzerController::refresh_lines() {
             state = viewmodel::SourceState::None;
             break;
     }
+
+    /* Key 6's word: what is in use. "uac" a USB Audio Class device, "bt"
+     * a Bluetooth headset, "mic" the jack's, "built-in" the board's. */
+    const char* word = "--";
+    switch (info.kind) {
+        case platform::SourceKind::Usb: word = same("uac"); break;
+        case platform::SourceKind::Bluetooth: word = same("bt"); break;
+        case platform::SourceKind::Signal: word = _("test"); break;
+        case platform::SourceKind::Default:
+            word = jack_ && jack_->read() == platform::JackState::In ? _("mic") : _("built-in");
+            break;
+        default: break;
+    }
+    view_model_.set_input(word, info.inputs);
 
     /* Samples stopped: said, not drawn as silence. */
     const uint64_t frames = capture_->frames();
@@ -214,6 +248,13 @@ void AnalyzerController::reset_cb(lv_observer_t* observer, lv_subject_t* subject
     if (self && lv_subject_get_int(subject) > 0) {
         LOG_INFO("meter reset");
         ae_request_reset(self->engine_);
+    }
+}
+
+void AnalyzerController::next_input_cb(lv_observer_t* observer, lv_subject_t* subject) {
+    auto* self = static_cast<AnalyzerController*>(lv_observer_get_user_data(observer));
+    if (self && lv_subject_get_int(subject) > 0) {
+        self->capture_->next_input();
     }
 }
 

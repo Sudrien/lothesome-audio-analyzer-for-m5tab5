@@ -26,6 +26,7 @@
 #include <cstring>
 #include <filesystem>
 #include <vector>
+#include <cstdio>
 
 namespace platform {
 namespace {
@@ -43,18 +44,63 @@ std::string lower(std::string s) {
     return s;
 }
 
+/* A device's id as text: ALSA's ("hw:1,0") or, where miniaudio found
+ * PulseAudio or PipeWire's pulse server first, the source's name
+ * ("alsa_input.usb-..."). Both are the char array at the start of
+ * ma_device_id's union. */
+const char* id_of(const ma_device_info& d) {
+    return d.id.alsa;
+}
+
+/* A pulse monitor -- what a sink plays, offered as a capture device --
+ * is not a microphone. */
+bool is_monitor(const ma_device_info& d) {
+    return lower(id_of(d)).find(".monitor") != std::string::npos;
+}
+
+/* A Bluetooth headset's microphone (0060): BlueZ's pulse source
+ * ("bluez_input...", "bluez_source..."), or bluez-alsa's PCM. */
+bool is_bluetooth(const ma_device_info& d) {
+    const std::string id = lower(id_of(d));
+    return id.find("bluez") != std::string::npos || id.find("bluealsa") != std::string::npos ||
+           lower(d.name).find("bluetooth") != std::string::npos;
+}
+
+/* The card an ALSA id names. miniaudio's simplified ids are ":1,0" (the
+ * plugin left for it to choose, 0060); "hw:1,0" and "plughw:1,0" are card
+ * 1 too, and "dsnoop:CARD=Audio,DEV=0" is card Audio, by its id. Anything
+ * else is its own. */
+std::string card_of(const char* id) {
+    int card = -1;
+    if (std::sscanf(id, ":%d", &card) == 1 || std::sscanf(id, "hw:%d", &card) == 1 ||
+        std::sscanf(id, "plughw:%d", &card) == 1) {
+        return std::to_string(card);
+    }
+    const char* at = std::strstr(id, "CARD=");
+    if (at) {
+        std::string name = at + 5;
+        return name.substr(0, name.find(','));
+    }
+    return id;
+}
+
 /* A USB device: ALSA says so in the card's name ("USB PnP Sound Device,
- * USB Audio"), and the kernel gives a USB card a usbid file. */
+ * USB Audio"), pulse in the source's ("alsa_input.usb-..."), and the
+ * kernel gives a USB card a usbid file. */
 bool is_usb(const ma_device_info& d) {
-    if (lower(d.name).find("usb") != std::string::npos) {
+    if (lower(d.name).find("usb") != std::string::npos || lower(id_of(d)).find("usb") != std::string::npos) {
         return true;
     }
-    int card = -1;
-    if (std::sscanf(d.id.alsa, "hw:%d", &card) == 1 || std::sscanf(d.id.alsa, "plughw:%d", &card) == 1) {
-        std::error_code ec;
-        return std::filesystem::exists("/proc/asound/card" + std::to_string(card) + "/usbid", ec);
+    /* /proc/asound/cardN, and /proc/asound/<id>, a link to it: a USB card
+     * has a usbid there ("0572:1b08", a Synaptics dongle, whose ALSA name
+     * is "Hi-Res Audio"). */
+    const std::string card = card_of(id_of(d));
+    if (card.empty() || card.find('/') != std::string::npos) {
+        return false;
     }
-    return false;
+    const bool number = card.find_first_not_of("0123456789") == std::string::npos;
+    std::error_code ec;
+    return std::filesystem::exists("/proc/asound/" + (number ? "card" + card : card) + "/usbid", ec);
 }
 
 } // namespace
@@ -123,7 +169,7 @@ struct AudioCapture::Impl {
             info.error = "could not start";
             return false;
         }
-        id = which ? which->id.alsa : "";
+        id = which ? id_of(*which) : "";
         kind = k;
         info.kind = k;
         info.name = which ? which->name : device.capture.name;
@@ -156,6 +202,24 @@ SourceInfo AudioCapture::info() const {
 
 /* The devices: USB if there is one, else the default; looked at again
  * every kPoll. */
+/* An input key 6 can choose (0060): the default device -- the codec's
+ * microphone, built in or on the jack -- one USB card, its first capture
+ * device, or a Bluetooth headset's microphone. ALSA lists a card several
+ * times over (hw, plughw, dsnoop, sysdefault...); one entry a card. */
+struct Candidate {
+    std::string key;            /* "default", or "usb:" and the card */
+    SourceKind kind;
+    const ma_device_info* device;
+};
+
+void AudioCapture::next_input() {
+    next_requested_ = true;
+    wake_.notify_all();
+}
+
+/* The devices: the default and each USB card, looked at again every
+ * kPoll. A USB microphone is taken over the default unless key 6 has
+ * chosen otherwise; a chosen input that goes away gives the choice up. */
 void AudioCapture::run() {
     Impl& m = *impl_;
     if (ma_context_init(nullptr, 0, nullptr, &m.context) != MA_SUCCESS) {
@@ -168,66 +232,123 @@ void AudioCapture::run() {
     m.context_ok = true;
     LOG_INFO("audio: backend {}", ma_get_backend_name(m.context.backend));
 
+    std::string current;        /* the open input's key; "" none */
+    std::string chosen;         /* key 6's choice; "" automatic */
     while (!stop_) {
         ma_device_info* captures = nullptr;
         ma_uint32 count = 0;
         const bool listed = ma_context_get_devices(&m.context, nullptr, nullptr, &captures, &count) == MA_SUCCESS;
-        const ma_device_info* usb = nullptr;
-        bool open_listed = m.kind != SourceKind::Usb;
+
+        std::vector<Candidate> inputs;
+        if (listed && count > 0) {
+            inputs.push_back({"default", SourceKind::Default, nullptr});
+        }
         bool refused_listed = false;
         for (ma_uint32 i = 0; listed && i < count; i++) {
-            if (m.refused == captures[i].id.alsa) {
+            if (m.refused == id_of(captures[i])) {
                 refused_listed = true;
                 continue;
             }
-            if (!usb && is_usb(captures[i])) {
-                usb = &captures[i];
+            if (is_monitor(captures[i])) {
+                continue;
             }
-            if (m.kind == SourceKind::Usb && m.id == captures[i].id.alsa) {
-                open_listed = true;
+            const bool bt = is_bluetooth(captures[i]);
+            if (!bt && !is_usb(captures[i])) {
+                continue;
+            }
+            const std::string key = bt ? std::string("bt:") + id_of(captures[i])
+                                       : "usb:" + card_of(id_of(captures[i]));
+            bool seen = false;
+            for (const auto& c : inputs) {
+                seen = seen || c.key == key;
+            }
+            if (!seen) {
+                inputs.push_back({key, bt ? SourceKind::Bluetooth : SourceKind::Usb, &captures[i]});
             }
         }
         if (!refused_listed) {
             m.refused.clear();
         }
-        const bool stopped = m.device_open && ma_device_get_state(&m.device) != ma_device_state_started;
 
-        SourceInfo next;
-        bool changed = false;
-        if (usb && (m.kind != SourceKind::Usb || m.id != usb->id.alsa || stopped)) {
-            m.close();
-            LOG_INFO("audio: USB microphone \"{}\" ({})", usb->name, usb->id.alsa);
-            changed = m.open(usb, SourceKind::Usb, next);
-            if (!changed) {
-                LOG_WARN("audio: USB microphone refused: {}", next.error);
-                m.refused = usb->id.alsa;
+        const auto find = [&inputs](const std::string& key) -> int {
+            for (size_t i = 0; i < inputs.size(); ++i) {
+                if (inputs[i].key == key) {
+                    return static_cast<int>(i);
+                }
+            }
+            return -1;
+        };
+        if (!chosen.empty() && find(chosen) < 0) {
+            LOG_INFO("audio: {} gone, the choice with it", chosen);
+            chosen.clear();
+        }
+        if (next_requested_.exchange(false) && inputs.size() > 1) {
+            const int at = find(current);
+            chosen = inputs[static_cast<size_t>(at < 0 ? 0 : (at + 1) % static_cast<int>(inputs.size()))].key;
+            LOG_INFO("audio: key 6 chose {}", chosen);
+        }
+
+        /* What should be open: the choice, else the first USB card, else a
+         * Bluetooth headset, else the default -- a microphone someone
+         * plugged in or paired before the one that is always there. */
+        int want = chosen.empty() ? -1 : find(chosen);
+        for (const SourceKind kind : {SourceKind::Usb, SourceKind::Bluetooth}) {
+            for (size_t i = 0; want < 0 && i < inputs.size(); ++i) {
+                if (inputs[i].kind == kind) {
+                    want = static_cast<int>(i);
+                }
             }
         }
-        if (!changed && (!m.device_open || stopped || (m.kind == SourceKind::Usb && !open_listed))) {
+        if (want < 0 && !inputs.empty()) {
+            want = 0;
+        }
+
+        const bool stopped = m.device_open && ma_device_get_state(&m.device) != ma_device_state_started;
+        SourceInfo next;
+        bool changed = false;
+        if (want < 0) {
+            if (m.device_open || current != "none") {
+                m.close();
+                next.error = "no capture device";
+                current = "none";
+                changed = true;
+            }
+        } else if (inputs[static_cast<size_t>(want)].key != current || stopped || !m.device_open) {
+            const Candidate c = inputs[static_cast<size_t>(want)];
             if (m.device_open) {
-                LOG_INFO("audio: {} gone", m.kind == SourceKind::Usb ? "USB microphone" : "capture device");
+                LOG_INFO("audio: from {} to {}", current, c.key);
             }
             m.close();
-            if (listed && count == 0) {
-                next.error = "no capture device";
-            } else if (m.open(nullptr, SourceKind::Default, next)) {
-                LOG_INFO("audio: default capture \"{}\", {} Hz", next.name.empty() ? "default" : next.name, next.rate);
+            if (m.open(c.device, c.kind, next)) {
+                LOG_INFO("audio: {} \"{}\" ({}), {} Hz", c.key, next.name.empty() ? "default" : next.name,
+                         c.device ? id_of(*c.device) : "default", next.rate);
+                current = c.key;
+            } else {
+                LOG_WARN("audio: {} refused: {}", c.key, next.error);
+                if (c.device) {
+                    m.refused = id_of(*c.device);      /* not again until it is unplugged */
+                }
+                if (chosen == c.key) {
+                    chosen.clear();
+                }
+                current.clear();
             }
             changed = true;
         }
-        if (changed) {
-            /* A device that will not open is tried every kPoll; said once. */
-            if (m.device_open) {
-                LOG_INFO("audio: {} Hz, {} channel(s) to mono", next.rate, next.channels);
-            } else if (next.error != info().error) {
-                LOG_WARN("audio: no source: {}", next.error);
-            }
+        const int n_inputs = static_cast<int>(inputs.size());
+        {
             std::lock_guard<std::mutex> lock(mutex_);
-            info_ = next;
+            if (changed) {
+                if (!m.device_open && next.error != info_.error) {
+                    LOG_WARN("audio: no source: {}", next.error);
+                }
+                info_ = next;
+            }
+            info_.inputs = n_inputs;
         }
 
         std::unique_lock<std::mutex> lock(wake_mutex_);
-        wake_.wait_for(lock, kPoll, [this] { return stop_.load(); });
+        wake_.wait_for(lock, kPoll, [this] { return stop_.load() || next_requested_.load(); });
     }
     m.close();
     ma_context_uninit(&m.context);
@@ -250,6 +371,7 @@ void AudioCapture::run_signal() {
         info_.name = signal_;
         info_.rate = static_cast<uint32_t>(rate);
         info_.channels = 1;
+        info_.inputs = 1;
     }
     float buf[kChunk];
     const auto chunk = std::chrono::duration<double>(kChunk / rate);

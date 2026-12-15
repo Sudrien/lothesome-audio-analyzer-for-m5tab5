@@ -40,7 +40,7 @@ ja:
     # app/settings_page.cpp
     "Fast 125 ms, slow 1 s. 5 as well.": "速い 125 ms、遅い 1 s。5 でも。"
     # view/widgets/help_popup.cpp
-    "Fast or slow": "速い・遅い"
+    "Fast or slow / the input": "速い・遅い / 入力"
     # view/widgets/help_popup.cpp
     "HELP / ESC  Close   PRSC  Screenshot": "HELP / ESC  閉じる   PRSC  スクリーンショット"
     # view/widgets/help_popup.cpp
@@ -78,13 +78,19 @@ ja:
     # app/settings_page.cpp, view/widgets/navbar.cpp
     "bars": "バー"
     # app/analyzer_controller.cpp
-    "built-in mic or headset": "内蔵マイクかヘッドセット"
+    "built-in": "内蔵"
+    # app/analyzer_controller.cpp
+    "built-in mic": "内蔵マイク"
     # app/analyzer_controller.cpp
     "dB re a full-scale sine, not dB SPL.": "dB はフルスケール正弦波基準、dB SPL ではない。"
     # app/settings_page.cpp, view/widgets/navbar.cpp
     "fall": "滝"
     # app/settings_page.cpp, view/widgets/navbar.cpp
     "fast": "速い"
+    # app/analyzer_controller.cpp
+    "headset mic": "ヘッドセットのマイク"
+    # app/analyzer_controller.cpp
+    "mic": "マイク"
     # app/analyzer_controller.cpp
     "no microphone": "マイクなし"
     # app/analyzer_controller.cpp
@@ -97,6 +103,8 @@ ja:
     "slow": "遅い"
     # app/settings_page.cpp
     "system (%s)": "システム（%s）"
+    # app/analyzer_controller.cpp
+    "test": "テスト"
     # app/analyzer_controller.cpp
     "test signal: %s": "テスト信号：%s"
     # app/analyzer_controller.cpp

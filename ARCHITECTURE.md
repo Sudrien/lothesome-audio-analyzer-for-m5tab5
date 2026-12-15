@@ -1375,6 +1375,52 @@ darker than theirs.
 the day pictures gone), and a config with `dark_mode=no` starting at
 night. *Not checked:* a CardputerZero.
 
+### 0060 -- key 6, the input: uac, bt, mic, built-in
+
+Key 6, empty since 0059, says the input in use and, with more than one,
+takes the next. The inputs are the default capture device, each USB
+card, and each Bluetooth headset's microphone, looked for every 2 s as
+before; with nothing chosen it is USB first, then Bluetooth, then the
+default, as the Tab5 prefers USB. A choice holds until its input goes
+away, and then the order applies again. With one input the word is
+dimmed and the key does nothing.
+
+- **uac**, a USB Audio Class card: one entry a card, its first capture
+  device, as ALSA lists a card several times. Found from a board's
+  dmesg: a Synaptics USB-C dongle (0572:1b08) names itself "Hi-Res
+  Audio", with no "USB" in it, and miniaudio's simplified ALSA ids are
+  `:1,0`, not `hw:1,0`, so 0054's `/proc/asound/cardN/usbid` fallback
+  never parsed a card. `card_of()` reads `:N`, `hw:N`, `plughw:N` and
+  `CARD=id` (as `/proc/asound/<id>`, a link to the card), and the
+  usbid test now works for all of them. The same dmesg has the dongle
+  at `1-1.2`, behind the hub at `1-1`: the shape 0054's Host/Slave
+  check looks for.
+- **bt**, a Bluetooth headset: an id with `bluez` (a pulse or PipeWire
+  source) or `bluealsa` (bluez-alsa's PCM), or "Bluetooth" in the name.
+  A headset's microphone is usually 16 kHz: the axis ends at its
+  Nyquist, 8 kHz. Pulse's monitors -- a sink's output offered as an input -- are
+  left out.
+- **mic** or **built-in**, the default -- the ES8389 -- by the jack
+  (`src/platform/jack.cpp`): a driver's jack switch if an input device
+  reports one (SW_MICROPHONE_INSERT, else SW_HEADPHONE_INSERT, by
+  EVIOCGSW), else HP_DET, CM0 GPIO 17 (docs.m5stack.com), read through
+  the GPIO character device, `[audio] jack_level=` its level with a
+  plug in (high unless set). The docs give neither its polarity nor how
+  the codec's input follows a plug; the word is what the jack says, not
+  what the codec does. The source line says *headset mic* or *built-in
+  mic*.
+
+`LOTHESOME_JACK=in|out` stands in for the jack in the simulator.
+`tools/screenshots.sh` puts three inputs on ALSA's null device (the
+default, a USB card named as the dongle, a bluealsa headset) for key
+6's pictures.
+
+*Checked:* ctest; the simulator on the null devices, key 6 going USB to
+Bluetooth to the default and round, and the jack in and out by
+`LOTHESOME_JACK`. *Not checked:* a CardputerZero -- the dongle as ALSA
+names it there, a Bluetooth headset, the jack's switch or GPIO and its
+polarity.
+
 ## The `umode` branch
 
 The analyzer built for a box. It runs in RISC-V user mode, in one block

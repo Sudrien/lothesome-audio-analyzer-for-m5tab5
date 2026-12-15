@@ -40,7 +40,7 @@ en:
     # app/settings_page.cpp
     "Fast 125 ms, slow 1 s. 5 as well.": ~
     # view/widgets/help_popup.cpp
-    "Fast or slow": ~
+    "Fast or slow / the input": ~
     # view/widgets/help_popup.cpp
     "HELP / ESC  Close   PRSC  Screenshot": ~
     # view/widgets/help_popup.cpp
@@ -78,13 +78,19 @@ en:
     # app/settings_page.cpp, view/widgets/navbar.cpp
     "bars": ~
     # app/analyzer_controller.cpp
-    "built-in mic or headset": ~
+    "built-in": ~
+    # app/analyzer_controller.cpp
+    "built-in mic": ~
     # app/analyzer_controller.cpp
     "dB re a full-scale sine, not dB SPL.": ~
     # app/settings_page.cpp, view/widgets/navbar.cpp
     "fall": ~
     # app/settings_page.cpp, view/widgets/navbar.cpp
     "fast": ~
+    # app/analyzer_controller.cpp
+    "headset mic": ~
+    # app/analyzer_controller.cpp
+    "mic": ~
     # app/analyzer_controller.cpp
     "no microphone": ~
     # app/analyzer_controller.cpp
@@ -97,6 +103,8 @@ en:
     "slow": ~
     # app/settings_page.cpp
     "system (%s)": ~
+    # app/analyzer_controller.cpp
+    "test": ~
     # app/analyzer_controller.cpp
     "test signal: %s": ~
     # app/analyzer_controller.cpp

@@ -23,6 +23,20 @@ mkdir -p "$out"
 scratch=$(mktemp -d)
 trap 'rm -rf "$scratch"' EXIT
 
+# Three inputs for key 6, on ALSA's null device (silent): the default, a
+# USB card named as a Synaptics dongle names itself, a bluealsa headset.
+cat > "$scratch/asoundrc" <<'ASOUND'
+pcm.!default { type null }
+pcm.hiresaudio {
+    type null
+    hint { show on description "Hi-Res Audio, USB Audio" }
+}
+pcm.bluealsa_headset {
+    type null
+    hint { show on description "Bluetooth headset microphone" }
+}
+ASOUND
+
 # A USB bus with the Host/Slave switch at Slave: the root hub alone.
 mkdir -p "$scratch/slave/usb1"
 echo 09 > "$scratch/slave/usb1/bDeviceClass"
@@ -43,8 +57,11 @@ view=$view
 slow=$slow
 CONF
     if [ -n "$sysfs" ]; then export LOTHESOME_USB_SYSFS=$sysfs; else unset LOTHESOME_USB_SYSFS || true; fi
-    HOME=$home XDG_CONFIG_HOME=$home/.config SDL_VIDEODRIVER=dummy LANG=$lang \
-        LOTHESOME_CONFIG=$home/lothesome-analyzer.conf LOTHESOME_SIGNAL=$signal \
+    # signal "inputs": no signal, the three made-up devices instead
+    if [ "$signal" = inputs ]; then cp "$scratch/asoundrc" "$home/.asoundrc"; signal=; fi
+    env HOME="$home" XDG_CONFIG_HOME="$home/.config" SDL_VIDEODRIVER=dummy LANG="$lang" \
+        LOTHESOME_CONFIG="$home/lothesome-analyzer.conf" ${signal:+LOTHESOME_SIGNAL=$signal} \
+        ${jack:+LOTHESOME_JACK=$jack} \
         LOTHESOME_KEYS="$keys" LOTHESOME_SCREENSHOT_AFTER_MS=$after \
         "$app" > "$home/log" 2>&1 || true
     png=$(ls -t "$home/Pictures/Screenshots/"*.png 2>/dev/null | head -n1)
@@ -58,6 +75,7 @@ CONF
 }
 
 w='\w\w\w\w\w'      # two seconds of nothing, for a page to settle
+jack=               # LOTHESOME_JACK for the shots after it: in, out, or none
 
 # The views, 4 going round them
 shot bars         4000 chord ''
@@ -74,6 +92,12 @@ shot reset        2200 chord "\\N$w"
 shot help         4000 chord "\\h$w"
 shot help-meter   4500 chord "7\\h$w"
 shot help-settings 4500 chord "8\\h$w"
+# 6: the input in use, and the next
+shot input-uac    3500 inputs ''
+shot input-bt     5000 inputs "6$w"
+jack=in
+shot input-mic    6500 inputs "66$w"
+jack=
 # What the source line says
 shot usb-off      4000 chord ''      dark bars no C "$scratch/slave"
 # Two of the other languages

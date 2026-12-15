@@ -10,6 +10,7 @@
 #include "analyzer_engine.h"
 #include "analyzer_source.h"
 #include "audio_capture.h"
+#include "jack.h"
 #include "base_viewmodel.h"
 #include "usb_switch.h"
 
@@ -25,6 +26,8 @@ struct AnalyzerOptions {
     std::string signal;         /* LOTHESOME_SIGNAL: a made-up source instead of the devices */
     bool check_usb_switch;      /* look at the Host/Slave switch (the device; a PC has none) */
     std::string usb_sysfs;      /* where to look: /sys/bus/usb/devices, or a made-up tree */
+    int jack_gpio = 17;         /* HP_DET (0060) */
+    int jack_level = 1;         /* its level with a plug in */
 };
 
 class AnalyzerController : public view::AnalyzerSource {
@@ -43,11 +46,14 @@ private:
     static void timer_cb(lv_timer_t* timer);
     static void reset_cb(lv_observer_t* observer, lv_subject_t* subject);
     static void slow_cb(lv_observer_t* observer, lv_subject_t* subject);
+    static void next_input_cb(lv_observer_t* observer, lv_subject_t* subject);
 
     viewmodel::BaseViewModel& view_model_;
     AnalyzerOptions options_;
     ae_t* engine_{nullptr};
     std::unique_ptr<platform::AudioCapture> capture_;
+    std::unique_ptr<platform::Jack> jack_;
+    lv_observer_t* next_input_observer_{nullptr};
     lv_timer_t* timer_{nullptr};
     lv_observer_t* reset_observer_{nullptr};
     lv_observer_t* slow_observer_{nullptr};

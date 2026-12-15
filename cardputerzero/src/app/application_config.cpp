@@ -112,6 +112,21 @@ bool load_application_config(const std::string& path,
                 error = "invalid language value at line " + std::to_string(line_number);
                 return false;
             }
+        } else if (section == "audio" && key == "jack_gpio") {
+            char* end = nullptr;
+            const long v = std::strtol(value.c_str(), &end, 10);
+            if (value.empty() || *end || v < 0 || v > 63) {
+                error = "invalid jack_gpio value at line " + std::to_string(line_number);
+                return false;
+            }
+            config.jack_gpio = static_cast<int>(v);
+        } else if (section == "audio" && key == "jack_level") {
+            const auto v = lowercase(value);
+            if (v != "high" && v != "low") {
+                error = "invalid jack_level value at line " + std::to_string(line_number);
+                return false;
+            }
+            config.jack_level = v == "high" ? 1 : 0;
         } else if (section == "analyzer" && key == "view") {
             const auto v = lowercase(value);
             if (v == "bars") {
